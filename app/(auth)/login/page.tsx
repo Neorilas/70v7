@@ -1,0 +1,106 @@
+"use client"
+
+import { useState } from "react"
+import { signIn } from "next-auth/react"
+import { useRouter, useSearchParams } from "next/navigation"
+import Link from "next/link"
+import { Input } from "@/components/ui/Input"
+import { Button } from "@/components/ui/Button"
+
+export default function LoginPage() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const callbackUrl = searchParams.get("callbackUrl") || "/cuenta"
+  const registered = searchParams.get("registered")
+  const reset = searchParams.get("reset")
+
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [error, setError] = useState("")
+  const [loading, setLoading] = useState(false)
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setError("")
+    setLoading(true)
+
+    const result = await signIn("credentials", {
+      email,
+      password,
+      redirect: false,
+    })
+
+    setLoading(false)
+
+    if (result?.error) {
+      setError("Email o contraseña incorrectos")
+      return
+    }
+
+    router.push(callbackUrl)
+    router.refresh()
+  }
+
+  return (
+    <>
+      <h1 className="font-cinzel text-2xl text-center text-cream mb-8">Iniciar sesión</h1>
+
+      {registered && (
+        <div className="bg-gold/10 border border-gold/30 text-gold px-4 py-3 mb-6 text-sm text-center font-crimson">
+          Cuenta creada. Ya puedes iniciar sesión.
+        </div>
+      )}
+
+      {reset && (
+        <div className="bg-gold/10 border border-gold/30 text-gold px-4 py-3 mb-6 text-sm text-center font-crimson">
+          Contraseña restablecida. Ya puedes iniciar sesión.
+        </div>
+      )}
+
+      {error && (
+        <div className="bg-crimson/10 border border-crimson/30 text-crimson px-4 py-3 mb-6 text-sm text-center font-crimson">
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <Input
+          id="email"
+          label="Email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="tu@email.com"
+          required
+          autoComplete="email"
+        />
+        <Input
+          id="password"
+          label="Contraseña"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="********"
+          required
+          autoComplete="current-password"
+        />
+
+        <Button type="submit" loading={loading} className="w-full">
+          Entrar
+        </Button>
+      </form>
+
+      <div className="mt-6 text-center space-y-3 text-sm font-crimson">
+        <Link href="/recuperar" className="block text-muted hover:text-gold transition-colors">
+          ¿Olvidaste tu contraseña?
+        </Link>
+        <p className="text-muted">
+          ¿No tienes cuenta?{" "}
+          <Link href="/registro" className="text-gold hover:text-gold-muted transition-colors">
+            Crear cuenta
+          </Link>
+        </p>
+      </div>
+    </>
+  )
+}

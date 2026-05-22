@@ -10,6 +10,57 @@ export async function GET(request: NextRequest) {
 
   const customerId = parseInt(session.user.id)
   const { searchParams } = request.nextUrl
+  const orderId = searchParams.get("id")
+
+  if (orderId) {
+    const order = await prisma.order.findFirst({
+      where: { id: parseInt(orderId), customerId },
+      include: {
+        items: {
+          include: {
+            product: { select: { slug: true, images: { where: { isMain: true }, take: 1 } } },
+          },
+        },
+      },
+    })
+
+    if (!order) {
+      return NextResponse.json({ error: "Pedido no encontrado" }, { status: 404 })
+    }
+
+    return NextResponse.json({
+      order: {
+        id: order.id,
+        orderNumber: order.orderNumber,
+        status: order.status,
+        subtotal: Number(order.subtotal),
+        shippingCost: Number(order.shippingCost),
+        discountAmount: Number(order.discountAmount),
+        total: Number(order.total),
+        items: order.items.map((i) => ({
+          productName: i.productName,
+          size: i.size,
+          color: i.color,
+          quantity: i.quantity,
+          unitPrice: Number(i.unitPrice),
+          lineTotal: Number(i.lineTotal),
+          image: i.product?.images[0]?.url || null,
+          productSlug: i.product?.slug || null,
+        })),
+        shippingName: order.shippingName,
+        shippingAddress1: order.shippingAddress1,
+        shippingAddress2: order.shippingAddress2,
+        shippingCity: order.shippingCity,
+        shippingProvince: order.shippingProvince,
+        shippingPostalCode: order.shippingPostalCode,
+        shippingPhone: order.shippingPhone,
+        trackingNumber: order.trackingNumber,
+        trackingUrl: order.trackingUrl,
+        createdAt: order.createdAt,
+      },
+    })
+  }
+
   const page = parseInt(searchParams.get("page") || "1")
   const limit = parseInt(searchParams.get("limit") || "10")
 
