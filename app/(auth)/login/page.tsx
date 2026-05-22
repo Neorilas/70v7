@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, Suspense } from "react"
 import { signIn } from "next-auth/react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
@@ -8,6 +8,14 @@ import { Input } from "@/components/ui/Input"
 import { Button } from "@/components/ui/Button"
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={<p className="text-center text-muted font-crimson">Cargando...</p>}>
+      <LoginForm />
+    </Suspense>
+  )
+}
+
+function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const callbackUrl = searchParams.get("callbackUrl") || "/cuenta"
