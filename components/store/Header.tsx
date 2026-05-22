@@ -1,0 +1,108 @@
+"use client"
+
+import { useState } from "react"
+import Link from "next/link"
+import { useCart } from "@/lib/cart"
+
+const NAV_LINKS = [
+  { href: "/tienda", label: "Tienda" },
+  { href: "/colecciones", label: "Colecciones" },
+  { href: "/tallajes", label: "Tallajes" },
+]
+
+export function Header() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const totalItems = useCart((s) => s.totalItems)
+  const openCart = useCart((s) => s.openCart)
+
+  return (
+    <>
+      <div className="bg-gold text-bg text-center py-1.5 text-xs font-cinzel tracking-widest">
+        Envio gratis a partir de 60&euro;
+      </div>
+      <header className="sticky top-0 z-40 bg-bg/95 backdrop-blur-sm border-b border-border">
+        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-16">
+          {/* Mobile hamburger */}
+          <button
+            className="lg:hidden text-cream p-2 -ml-2"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Menú"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+              {menuOpen ? (
+                <path d="M6 6l12 12M6 18L18 6" />
+              ) : (
+                <path d="M3 6h18M3 12h18M3 18h18" />
+              )}
+            </svg>
+          </button>
+
+          {/* Nav left (desktop) */}
+          <nav className="hidden lg:flex items-center gap-8">
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-sm font-cinzel tracking-wider text-cream/80 hover:text-gold transition-colors"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+
+          {/* Logo center */}
+          <Link href="/" className="font-cinzel text-2xl font-bold text-gold tracking-[0.2em]">
+            70V7
+          </Link>
+
+          {/* Right icons */}
+          <div className="flex items-center gap-4">
+            <Link
+              href="/cuenta"
+              className="text-cream/80 hover:text-gold transition-colors"
+              aria-label="Mi cuenta"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
+              </svg>
+            </Link>
+            <button
+              onClick={openCart}
+              className="relative text-cream/80 hover:text-gold transition-colors"
+              aria-label="Carrito"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M6 6h15l-1.5 9h-12z" />
+                <circle cx="9" cy="20" r="1" />
+                <circle cx="18" cy="20" r="1" />
+                <path d="M6 6L5 2H2" />
+              </svg>
+              {totalItems() > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-gold text-bg text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
+                  {totalItems()}
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile menu */}
+        {menuOpen && (
+          <nav className="lg:hidden border-t border-border bg-bg">
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="block px-6 py-4 text-sm font-cinzel tracking-wider text-cream/80 hover:text-gold hover:bg-surface transition-colors border-b border-border"
+                onClick={() => setMenuOpen(false)}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        )}
+      </header>
+    </>
+  )
+}
