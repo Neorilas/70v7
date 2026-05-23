@@ -71,8 +71,8 @@ const createSchema = z.object({
   active: z.boolean().optional(),
   variants: z.array(
     z.object({
-      size: z.string().optional().nullable(),
-      color: z.string().optional().nullable(),
+      size: z.string().default(""),
+      color: z.string().default(""),
       colorHex: z.string().optional().nullable(),
       sku: z.string().optional().nullable(),
       stock: z.number().int().min(0),

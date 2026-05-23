@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import { auth } from "@/lib/auth"
 import { resend, FROM_EMAIL } from "@/lib/resend"
+import { render } from "@react-email/components"
+import OrderShipped from "@/emails/OrderShipped"
 import { z } from "zod"
 
 type Params = { params: Promise<{ id: string }> }
@@ -87,16 +89,19 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   if (parsed.data.status === "shipped") {
     const email = order.customer?.email || order.guestEmail
     if (email) {
+      const html = await render(
+        OrderShipped({
+          orderNumber: order.orderNumber,
+          trackingNumber: order.trackingNumber,
+          trackingUrl: order.trackingUrl,
+        })
+      )
+
       await resend.emails.send({
         from: FROM_EMAIL,
         to: email,
         subject: `¡Tu pedido está en camino! #${order.orderNumber}`,
-        html: `
-          <h1>¡Tu pedido ha sido enviado!</h1>
-          <p>Pedido <strong>#${order.orderNumber}</strong></p>
-          ${order.trackingNumber ? `<p>Número de seguimiento: <strong>${order.trackingNumber}</strong></p>` : ""}
-          ${order.trackingUrl ? `<p><a href="${order.trackingUrl}">Seguir mi pedido</a></p>` : ""}
-        `,
+        html,
       })
     }
   }

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:tunnel": "ssh -N -L 55433:127.0.0.1:5432 -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 maraya"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

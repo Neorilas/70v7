@@ -39,7 +39,7 @@ DATABASE_URL="mysql://user:password@localhost:3306/70v7_db"
 NEXTAUTH_SECRET="[generar con: openssl rand -base64 32]"
 NEXTAUTH_URL="https://70v7.es"
 
-STRIPE_PUBLIC_KEY="pk_live_..."
+NEXT_PUBLIC_STRIPE_PUBLIC_KEY="pk_live_..."
 STRIPE_SECRET_KEY="sk_live_..."
 STRIPE_WEBHOOK_SECRET="whsec_..."
 
@@ -47,6 +47,7 @@ RESEND_API_KEY="re_..."
 FROM_EMAIL="pedidos@70v7.es"
 
 ADMIN_EMAIL="admin@70v7.es"
+ADMIN_PASSWORD="[contraseña segura para admin]"
 NEXT_PUBLIC_SITE_URL="https://70v7.es"
 ```
 

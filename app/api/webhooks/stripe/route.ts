@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import { stripe } from "@/lib/stripe"
 import { resend, FROM_EMAIL } from "@/lib/resend"
+import { render } from "@react-email/components"
+import OrderConfirmation from "@/emails/OrderConfirmation"
 import Stripe from "stripe"
 
 export async function POST(request: NextRequest) {
@@ -66,16 +68,44 @@ export async function POST(request: NextRequest) {
     )
 
     if (customerEmail) {
+      const orderWithProducts = await prisma.order.findUnique({
+        where: { id: order.id },
+        include: {
+          items: {
+            include: {
+              product: { select: { name: true } },
+              variant: { select: { size: true, color: true } },
+            },
+          },
+        },
+      })
+
+      const items = (orderWithProducts?.items || []).map((item) => ({
+        productName: item.product?.name || item.productName,
+        variantLabel: [item.variant?.size, item.variant?.color]
+          .filter(Boolean)
+          .join(" / ") || undefined,
+        quantity: item.quantity,
+        unitPrice: Number(item.unitPrice),
+      }))
+
+      const html = await render(
+        OrderConfirmation({
+          orderNumber,
+          items,
+          subtotal: Number(order.subtotal),
+          shippingCost: Number(order.shippingCost),
+          total: Number(order.total),
+          shippingName: order.shippingName,
+          shippingCity: order.shippingCity,
+        })
+      )
+
       await resend.emails.send({
         from: FROM_EMAIL,
         to: customerEmail,
         subject: `Tu pedido 70v7 #${orderNumber} ha sido confirmado`,
-        html: `
-          <h1>¡Gracias por tu pedido!</h1>
-          <p>Tu pedido <strong>#${orderNumber}</strong> ha sido confirmado.</p>
-          <p>Total: ${Number(order.total).toFixed(2)} €</p>
-          <p>Te avisaremos cuando lo enviemos.</p>
-        `,
+        html,
       })
     }
   }
