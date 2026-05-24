@@ -8,7 +8,7 @@
 ## Estado de cada fase
 
 - [x] **FASE 0** — Preparación local (bugs corregidos, archivos deploy creados, build OK)
-- [ ] **FASE 1** — DNS (crear registro A para prueba.70v7.es)
+- [x] **FASE 1** — DNS (crear registro A para prueba.70v7.es)
 - [ ] **FASE 2** — Servidor Hetzner (clonar, .env, build, PM2)
 - [ ] **FASE 3** — Nginx + SSL (server block + certbot)
 - [ ] **FASE 4** — Validación en prueba.70v7.es (checklist funcional)

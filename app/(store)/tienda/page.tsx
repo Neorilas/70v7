@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic"
+
 import { prisma } from "@/lib/db"
 import { ProductCard } from "@/components/store/ProductCard"
 import Link from "next/link"

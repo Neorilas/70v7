@@ -1,0 +1,23 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: 70v7-app:latest
+    container_name: 70v7-staging
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+    networks:
+      - proxy-net
+      - maraya_default
+    expose:
+      - "3000"
+
+networks:
+  proxy-net:
+    external: true
+  maraya_default:
+    external: true
