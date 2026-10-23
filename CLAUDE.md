@@ -14,9 +14,9 @@
 ## Hetzner (compartido con maraya, fundación, bolsa-análisis)
 - IP: 91.107.235.70 — SSH alias `maraya` (key `~/.ssh/maraya_hetzner`)
 - PostgreSQL 16 en Docker container `maraya-postgres`
-- BD: `seventy_v7` / User: `seventy_v7` / Pass: `Sv7_Pr1sm4_2026!`
+- BD: `seventy_v7` / User: `seventy_v7` / Pass: en `.env` (no se commitea)
 - Túnel SSH dev: `ssh -N -L 55433:127.0.0.1:5432 maraya`
-- DATABASE_URL local: `postgresql://seventy_v7:Sv7_Pr1sm4_2026!@127.0.0.1:55433/seventy_v7`
+- DATABASE_URL local: `postgresql://seventy_v7:<contraseña del .env>@127.0.0.1:55433/seventy_v7`
 
 ## Estructura clave
 - `prisma/schema.prisma` — 11 modelos (Collection, Product, ProductVariant, Customer, Order, Hero, StoreSetting...)

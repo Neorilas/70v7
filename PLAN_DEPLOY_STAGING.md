@@ -83,7 +83,7 @@ git clone https://github.com/Neorilas/70v7.git 70v7-staging
 
 ```bash
 cat > /var/www/70v7-staging/.env << 'ENVEOF'
-DATABASE_URL="postgresql://seventy_v7:Sv7_Pr1sm4_2026!@127.0.0.1:5432/seventy_v7?schema=public&connection_limit=5"
+DATABASE_URL="postgresql://seventy_v7:<contraseña>@127.0.0.1:5432/seventy_v7?schema=public&connection_limit=5"
 
 NEXTAUTH_SECRET="CAMBIAR_POR_VALOR_GENERADO"
 NEXTAUTH_URL="https://prueba.70v7.es"
@@ -265,7 +265,7 @@ git clone https://github.com/Neorilas/70v7.git 70v7
 
 ```bash
 cat > /var/www/70v7/.env << 'ENVEOF'
-DATABASE_URL="postgresql://seventy_v7:Sv7_Pr1sm4_2026!@127.0.0.1:5432/seventy_v7?schema=public&connection_limit=5"
+DATABASE_URL="postgresql://seventy_v7:<contraseña>@127.0.0.1:5432/seventy_v7?schema=public&connection_limit=5"
 
 NEXTAUTH_SECRET="GENERAR_NUEVO_CON_openssl_rand_base64_32"
 NEXTAUTH_URL="https://70v7.es"
