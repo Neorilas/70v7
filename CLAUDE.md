@@ -19,15 +19,22 @@
 - DATABASE_URL local: `postgresql://seventy_v7:<contraseña del .env>@127.0.0.1:55433/seventy_v7`
 
 ## Estructura clave
-- `prisma/schema.prisma` — 11 modelos (Collection, Product, ProductVariant, Customer, Order, Hero, StoreSetting...)
+- `docs/MAPA_CODIGO.md` — **leer antes de buscar**. Actualizar en el mismo commit que el cambio
+- `prisma/schema.prisma` — 11 modelos + PasswordResetToken + enum OrderStatus + PostgreSQL
 - `lib/` — db.ts, auth.ts, stripe.ts, resend.ts, cart.ts, utils.ts
 - `middleware.ts` — protege /admin y /cuenta con JWT
 - `CONTEXTO_PROYECTO.md` — documento completo del proyecto con plan de 8 fases
 
 ## Estado actual
-- FASE 1 completada: setup, dependencias, Prisma schema, auth, middleware, estilos base
-- FASE 7 completada: migración de datos WooCommerce (56 productos, 320 variantes, 125 imágenes, 8 colecciones)
-- Siguiente: FASE 2 (API Routes)
+- FASES 1–7 completadas: setup, API routes, frontend tienda, auth/cuenta, admin, emails, migración datos
+- FASE 8 en progreso: Dockerfile y config de deploy preparados, falta deploy real
+- **Tests**: cobertura 0%. Objetivo mínimo: 90%. Falta configurar runner (Vitest)
+- Siguiente: configurar Vitest + escribir tests + deploy
+
+## Normas de desarrollo
+- Cobertura de tests mínima: **90%**
+- `docs/MAPA_CODIGO.md` se actualiza con cada cambio
+- No cerrar fase sin cumplir cobertura
 
 ## Notas
 - Prisma v5 (no v6+) por compatibilidad

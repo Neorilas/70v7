@@ -1,0 +1,243 @@
+# MAPA DEL CÓDIGO — 70v7
+
+> Última actualización: 2026-11-28
+> Leer **antes** de buscar. Actualizar en el mismo commit que el cambio.
+
+---
+
+## Raíz del proyecto
+
+| Fichero | Qué hace | Trampas / notas |
+|---|---|---|
+| `app/layout.tsx` | Root layout: carga fuentes (Cinzel, Crimson Pro, JetBrains Mono), metadatos globales, `lang="es"`. Si SITE_URL tiene "prueba", pone `noindex` | La variable `--font-cinzel` etc. se definen como CSS custom properties de Next.js Font |
+| `app/globals.css` | Variables de color (`--color-gold`, `--color-bg`, etc.) y `@theme inline` para Tailwind v4. Scrollbar custom | Tailwind v4 usa `@theme inline` en vez del `theme.extend` del config |
+| `middleware.ts` | Protege `/admin` (requiere role=admin) y `/cuenta` (requiere sesión). Usa `getToken` de next-auth/jwt | Aviso de deprecación en Next.js 16 sobre middleware convention — funciona pero sale warning en build |
+| `package.json` | Next.js 16.2.6, React 19, Prisma 5, Zod 4, Zustand 5, Stripe 22, Auth.js beta 31 | `db:tunnel` abre túnel SSH al PostgreSQL de Hetzner en puerto 55433 |
+| `prisma/schema.prisma` | 11 modelos + enum + PostgreSQL. PasswordResetToken añadido post-CONTEXTO_PROYECTO | La BD pasó de MySQL a PostgreSQL. Los `@db.VarChar` y `@db.Text` siguen siendo válidos en PG |
+
+---
+
+## Lib (lógica compartida)
+
+| Fichero | Qué hace |
+|---|---|
+| `lib/db.ts` | Singleton de PrismaClient con cache en globalThis |
+| `lib/auth.ts` | Auth.js v5 con Credentials provider. Admin = `ADMIN_EMAIL` env (password plano). Clientes = bcrypt. JWT con `role` e `id` |
+| `lib/stripe.ts` | Cliente Stripe con placeholder key si no hay env |
+| `lib/resend.ts` | Cliente Resend + `FROM_EMAIL` |
+| `lib/cart.ts` | Zustand store (`useCart`). Persist en localStorage con key `70v7-cart`. Items: `CartItem[]`. Acciones: add/remove/update/clear/toggle |
+| `lib/utils.ts` | `cn()` (clsx + twMerge), `formatPrice()` (Intl EUR), `generateOrderNumber()` (70V7-AAMM-RANDOM), `slugify()` |
+
+---
+
+## API Routes — Públicas
+
+| Ruta | Método | Qué hace |
+|---|---|---|
+| `api/products/route.ts` | GET | Listado paginado. Params: `collection`, `featured`, `page`, `limit`, `search`. Devuelve imagen principal, stock total |
+| `api/products/[slug]/route.ts` | GET | Detalle de producto con imágenes, variantes y colección. Filtra `active: true` |
+| `api/collections/route.ts` | GET | Colecciones activas con `_count.products` |
+| `api/cart/validate/route.ts` | POST | Valida stock de un array de `{variantId, quantity}`. Zod schema. Devuelve `{valid, items[]}` |
+| `api/checkout/intent/route.ts` | POST | Crea PaymentIntent. Valida stock, CP (solo Península/Baleares, excluye Canarias 35/38), calcula envío con settings de BD. Crea Order pending + items |
+| `api/webhooks/stripe/route.ts` | POST | Webhook `payment_intent.succeeded`. Verifica firma. En transacción: descuenta stock + marca paid. Envía email de confirmación |
+
+### Trampa importante en checkout/intent
+El pedido se crea como `pending` ANTES del pago. Si el pago falla, queda un pedido huérfano. El webhook es el que marca `paid` y descuenta stock (correcto según spec).
+
+---
+
+## API Routes — Auth
+
+| Ruta | Método | Qué hace |
+|---|---|---|
+| `api/auth/[...nextauth]/route.ts` | GET/POST | Handlers de Auth.js |
+| `api/auth/register/route.ts` | POST | Registro: email único, bcrypt hash (12 rounds), Zod |
+| `api/auth/forgot-password/route.ts` | POST | Genera token (crypto.randomBytes 32), guarda en `PasswordResetToken`, envía email con link `/recuperar/reset?token=` |
+| `api/auth/reset-password/route.ts` | POST | Valida token + expiración (1h), actualiza password, borra token |
+
+---
+
+## API Routes — Admin (todas requieren `role === "admin"`)
+
+| Ruta | Método | Qué hace |
+|---|---|---|
+| `api/admin/products/route.ts` | GET | Listado paginado con búsqueda y filtro por colección |
+| | POST | Crear producto con variantes e imágenes (nested create). Revalida `/tienda` y `/` |
+| `api/admin/products/[id]/route.ts` | GET | Detalle completo |
+| | PUT | Update en transacción: datos base + sync variantes (upsert/delete) + sync imágenes. Revalida paths |
+| | DELETE | Borra producto (cascade a variantes e imágenes por schema). Revalida paths |
+| `api/admin/orders/route.ts` | GET | Listado con filtro por status y búsqueda (orderNumber, email, nombre) |
+| `api/admin/orders/[id]/route.ts` | GET | Detalle con items, producto, variante, cliente |
+| | PATCH | Actualiza estado/tracking/notas. Si status=`shipped`: pone `shippedAt` + envía email OrderShipped |
+| `api/admin/collections/route.ts` | GET/POST | CRUD colecciones con `_count.products` |
+| `api/admin/collections/[id]/route.ts` | PUT/DELETE | Editar/borrar. DELETE protege si hay productos asociados |
+| `api/admin/heroes/route.ts` | GET/POST | Listado/crear. PUT para reordenar (batch de ids) |
+| `api/admin/heroes/[id]/route.ts` | PUT/DELETE | Editar/borrar hero |
+| `api/admin/settings/route.ts` | GET/PUT | Lee/escribe settings como clave-valor. PUT hace upsert transaccional |
+| `api/admin/upload/route.ts` | POST | Subida de imágenes (FormData). Valida tipo (jpeg/png/webp/avif) y tamaño (10MB). Guarda en `/public/images/productos/{slug}/` |
+
+---
+
+## API Routes — Cuenta (requieren `role === "customer"`)
+
+| Ruta | Método | Qué hace |
+|---|---|---|
+| `api/account/orders/route.ts` | GET | Pedidos del cliente. Con `?id=` devuelve detalle, sin él listado paginado |
+| `api/account/profile/route.ts` | GET | Datos del cliente + direcciones |
+| | PUT | Actualiza nombre/teléfono, cambio contraseña (requiere actual), sync direcciones (upsert/delete) |
+
+---
+
+## Páginas — Tienda (`app/(store)/`)
+
+| Página | Fichero | Componentes clave | Server/Client |
+|---|---|---|---|
+| Home | `page.tsx` | HeroSlider, ProductCard | Server (fetch directo Prisma) |
+| Tienda (catálogo) | `tienda/page.tsx` | ProductCard + filtros colección + paginación | Server |
+| Producto | `tienda/[slug]/page.tsx` + `ProductDetail.tsx` | ProductGallery, VariantSelector, SizeGuide, Button, Badge | Server (data) + Client (interacción) |
+| Colecciones listado | `colecciones/page.tsx` | Cards con imagen y conteo | Server |
+| Colección detalle | `colecciones/[slug]/page.tsx` | CollectionBanner, ProductCard | Server |
+| Checkout | `checkout/page.tsx` | CheckoutForm (2 pasos: envío + Stripe Elements) | Client |
+| Confirmación | `checkout/confirmacion/page.tsx` | — | Pendiente de verificar contenido |
+| Tallajes | `tallajes/page.tsx` | Tabla estática de tallas | Pendiente de verificar contenido |
+
+### Layout tienda (`(store)/layout.tsx`)
+Header + CartDrawer + main + Footer
+
+---
+
+## Páginas — Auth (`app/(auth)/`)
+
+| Página | Fichero | Notas |
+|---|---|---|
+| Login | `login/page.tsx` | Suspense boundary, `signIn("credentials")`, redirect a callbackUrl |
+| Registro | `registro/page.tsx` | Formulario → POST `/api/auth/register` → redirect login |
+| Recuperar password | `recuperar/page.tsx` | Formulario email → POST `/api/auth/forgot-password` |
+| Reset password | `recuperar/reset/page.tsx` | Token de URL → POST `/api/auth/reset-password` |
+
+### Layout auth (`(auth)/layout.tsx`)
+Contenedor centrado, logo 70V7
+
+---
+
+## Páginas — Cuenta (`app/(cuenta)/`)
+
+| Página | Fichero |
+|---|---|
+| Mis pedidos | `cuenta/page.tsx` |
+| Detalle pedido | `cuenta/pedidos/[id]/page.tsx` |
+| Mi perfil | `cuenta/perfil/page.tsx` |
+
+### Layout cuenta (`(cuenta)/layout.tsx`)
+AccountNav lateral + contenido
+
+---
+
+## Páginas — Admin (`app/admin/`)
+
+| Página | Fichero | Notas |
+|---|---|---|
+| Dashboard | `page.tsx` | Métricas: pedidos hoy, ingresos semana, productos activos, stock bajo. Tabla últimos 10 pedidos |
+| Pedidos listado | `pedidos/page.tsx` | Filtros status/búsqueda |
+| Pedido detalle | `pedidos/[id]/page.tsx` | Cambio estado + tracking |
+| Productos listado | `productos/page.tsx` | — |
+| Producto nuevo | `productos/nuevo/page.tsx` | — |
+| Producto editar | `productos/[id]/page.tsx` | — |
+| Colecciones | `colecciones/page.tsx` | — |
+| Colección editar | `colecciones/[id]/page.tsx` | — |
+| Heroes | `heroes/page.tsx` | Reordenado drag&drop |
+| Ajustes | `ajustes/page.tsx` | Envío, umbral gratis, WhatsApp |
+
+### Layout admin (`admin/layout.tsx`)
+Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
+
+---
+
+## Componentes — Tienda (`components/store/`)
+
+| Componente | Qué hace |
+|---|---|
+| `Header.tsx` | Barra "envío gratis 60€", nav desktop/mobile hamburger, logo centrado, iconos cuenta y carrito con badge |
+| `Footer.tsx` | 3 columnas: marca, links tienda, info. Copyright + "Mateo 18:22" |
+| `HeroSlider.tsx` | Slider automático (6s), flechas, dots, imagen de fondo con gradient |
+| `ProductCard.tsx` | Imagen cuadrada, badges (Agotado/Oferta), hover scale, precio dorado/tachado |
+| `ProductGallery.tsx` | Imagen principal + thumbnails + modal zoom fullscreen |
+| `VariantSelector.tsx` | Botones talla + círculos color. Cruza size×color para encontrar variante |
+| `CollectionBanner.tsx` | Hero banner con imagen, gradiente y título |
+| `CartDrawer.tsx` | Slide-over (fullscreen en mobile, 420px en desktop). Barra progreso envío gratis, items con +/−, subtotal, CTA checkout |
+| `CheckoutForm.tsx` | Paso 1: datos envío → valida stock → crea PaymentIntent. Paso 2: Stripe Elements. Resumen lateral sticky |
+| `SizeGuide.tsx` | Modal con tabla tallas S-2XL (pecho, largo, hombro) |
+| `AccountNav.tsx` | Nav lateral cuenta: "Mis pedidos", "Mi perfil", "Cerrar sesión" |
+
+---
+
+## Componentes — Admin (`components/admin/`)
+
+| Componente | Qué hace |
+|---|---|
+| `Sidebar.tsx` | Sidebar fija con links: Dashboard, Pedidos, Productos, Colecciones, Heroes, Ajustes |
+| `ProductForm.tsx` | Formulario completo de producto (datos + variantes + imágenes) |
+| `VariantEditor.tsx` | Tabla editable de variantes (talla, color, hex, stock, SKU) |
+| `ImageUploader.tsx` | Drag&drop de imágenes, reordenable, preview |
+
+---
+
+## Componentes — UI (`components/ui/`)
+
+| Componente | Qué hace |
+|---|---|
+| `Button.tsx` | Botón con variantes (primary/outline/ghost), tamaños, loading spinner |
+| `Input.tsx` | Input con label, error state |
+| `Modal.tsx` | Modal overlay con animación |
+| `Badge.tsx` | Badge: variants "new", "sale", "soldout" |
+| `Skeleton.tsx` | Loading skeleton animado |
+
+---
+
+## Emails (`emails/`)
+
+| Plantilla | Cuándo se envía |
+|---|---|
+| `OrderConfirmation.tsx` | Webhook Stripe tras pago exitoso |
+| `OrderShipped.tsx` | Admin marca pedido como "shipped" |
+| `PasswordReset.tsx` | POST `/api/auth/forgot-password` |
+
+---
+
+## Scripts (`scripts/`)
+
+| Script | Qué hace |
+|---|---|
+| `download-woo-images.js` | Descarga imágenes del WooCommerce actual |
+| `migrate-woo-data.js` | Migra CSV de WooCommerce a PostgreSQL |
+
+---
+
+## Infra y deploy
+
+| Fichero | Qué hace |
+|---|---|
+| `Dockerfile` | Build multi-stage para despliegue en contenedor |
+| `ecosystem.config.js` | Config PM2 para producción (puerto 3000) |
+| `PLAN_DEPLOY_STAGING.md` | Plan de deploy staging (en progreso) |
+
+---
+
+## Estado de las fases
+
+| Fase | Descripción | Estado |
+|---|---|---|
+| 1 | Setup y BD | ✅ Completada |
+| 2 | API Routes | ✅ Completada |
+| 3 | Frontend Tienda | ✅ Completada |
+| 4 | Auth y Cuenta | ✅ Completada |
+| 5 | Panel Admin | ✅ Completada |
+| 6 | Emails | ✅ Completada |
+| 7 | Migración datos | ✅ Completada |
+| 8 | Deploy y Cutover | ⏳ En progreso |
+
+### Lo que falta
+
+1. **Tests** — Cobertura 0%. Objetivo: 90%. No hay runner configurado (ni Vitest ni Jest)
+2. **Deploy producción** — Dockerfile existe, falta: deploy real, SSL, Stripe live, webhook prod, cambio DNS
+3. **Verificación visual** — No se ha probado en navegador con el entorno local levantado
