@@ -141,11 +141,11 @@ AccountNav lateral + contenido
 | Dashboard | `page.tsx` | Métricas: pedidos hoy, ingresos semana, productos activos, stock bajo. Tabla últimos 10 pedidos |
 | Pedidos listado | `pedidos/page.tsx` | Filtros status/búsqueda |
 | Pedido detalle | `pedidos/[id]/page.tsx` | Cambio estado + tracking |
-| Productos listado | `productos/page.tsx` | — |
-| Producto nuevo | `productos/nuevo/page.tsx` | — |
-| Producto editar | `productos/[id]/page.tsx` | — |
-| Colecciones | `colecciones/page.tsx` | — |
-| Colección editar | `colecciones/[id]/page.tsx` | — |
+| Productos listado | `productos/page.tsx` | Búsqueda, paginación, toggle activo, eliminar producto desde listado |
+| Producto nuevo | `productos/nuevo/page.tsx` | Usa ProductForm |
+| Producto editar | `productos/[id]/page.tsx` | Usa ProductForm con productId |
+| Colecciones | `colecciones/page.tsx` | CRUD completo: crear con nombre, slug, descripción, imagen (upload) y activa; listado con imagen; eliminar |
+| Colección editar | `colecciones/[id]/page.tsx` | Formulario completo con upload de imagen y botón eliminar |
 | Heroes | `heroes/page.tsx` | Reordenado drag&drop |
 | Ajustes | `ajustes/page.tsx` | Envío, umbral gratis, WhatsApp |
 
@@ -178,7 +178,7 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 |---|---|
 | `Sidebar.tsx` | Sidebar fija con links: Dashboard, Pedidos, Productos, Colecciones, Heroes, Ajustes |
 | `ProductForm.tsx` | Formulario completo de producto (datos + variantes + imágenes) |
-| `VariantEditor.tsx` | Tabla editable de variantes (talla, color, hex, stock, SKU) |
+| `VariantEditor.tsx` | Tabla editable de variantes con generación rápida de tallas predefinidas. Adulto: XS, S, M, L, XL, XXL, XXXL. Infantil: 2, 4, 6, 8, 10, 12, 14. Botones de talla individual y "Generar tallas" (todas de golpe con color y stock por defecto) |
 | `ImageUploader.tsx` | Drag&drop de imágenes, reordenable, preview |
 
 ---

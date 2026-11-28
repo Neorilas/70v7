@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { useParams, useRouter } from "next/navigation"
 
 export default function EditCollectionPage() {
@@ -8,6 +8,8 @@ export default function EditCollectionPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const fileRef = useRef<HTMLInputElement>(null)
 
   const [name, setName] = useState("")
   const [slug, setSlug] = useState("")
@@ -31,6 +33,23 @@ export default function EditCollectionPage() {
       })
   }, [params.id])
 
+  async function handleUploadImage(files: FileList | null) {
+    if (!files || files.length === 0) return
+    setUploading(true)
+
+    const formData = new FormData()
+    formData.set("slug", slug || "coleccion")
+    formData.append("files", files[0])
+
+    const res = await fetch("/api/admin/upload", { method: "POST", body: formData })
+    if (res.ok) {
+      const { urls } = await res.json()
+      setImageUrl(urls[0])
+    }
+    setUploading(false)
+    if (fileRef.current) fileRef.current.value = ""
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setSaving(true)
@@ -51,6 +70,18 @@ export default function EditCollectionPage() {
       router.push("/admin/colecciones")
     }
     setSaving(false)
+  }
+
+  async function handleDelete() {
+    if (!confirm(`¿Eliminar la colección "${name}"? Esta acción no se puede deshacer.`)) return
+
+    const res = await fetch(`/api/admin/collections/${params.id}`, { method: "DELETE" })
+    if (res.ok) {
+      router.push("/admin/colecciones")
+    } else {
+      const data = await res.json()
+      alert(data.error || "Error al eliminar")
+    }
   }
 
   if (loading) {
@@ -106,14 +137,34 @@ export default function EditCollectionPage() {
         </div>
 
         <div className="space-y-1">
-          <label className="text-xs text-muted font-crimson">URL imagen de portada</label>
+          <label className="text-xs text-muted font-crimson">Imagen de portada</label>
+          <div className="flex items-center gap-3">
+            <input
+              type="text"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              placeholder="/images/colecciones/ejemplo.jpg"
+              className="flex-1 bg-bg border border-border px-3 py-2 text-sm text-cream font-crimson placeholder:text-muted focus:border-gold focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={uploading}
+              className="text-xs text-gold hover:text-gold-muted font-crimson transition-colors disabled:opacity-50 whitespace-nowrap"
+            >
+              {uploading ? "Subiendo..." : "Subir imagen"}
+            </button>
+          </div>
           <input
-            type="text"
-            value={imageUrl}
-            onChange={(e) => setImageUrl(e.target.value)}
-            placeholder="/images/colecciones/ejemplo.jpg"
-            className="w-full bg-bg border border-border px-3 py-2 text-sm text-cream font-crimson placeholder:text-muted focus:border-gold focus:outline-none"
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif"
+            onChange={(e) => handleUploadImage(e.target.files)}
+            className="hidden"
           />
+          {imageUrl && (
+            <img src={imageUrl} alt="Preview" className="mt-2 w-32 h-20 object-cover border border-border" />
+          )}
         </div>
 
         <label className="flex items-center gap-2 cursor-pointer">
@@ -126,7 +177,7 @@ export default function EditCollectionPage() {
           <span className="text-sm text-cream font-crimson">Activa</span>
         </label>
 
-        <div className="flex gap-4 pt-4">
+        <div className="flex items-center gap-4 pt-4">
           <button
             type="submit"
             disabled={saving}
@@ -140,6 +191,13 @@ export default function EditCollectionPage() {
             className="px-4 py-2 text-sm font-crimson text-muted hover:text-cream transition-colors"
           >
             Cancelar
+          </button>
+          <button
+            type="button"
+            onClick={handleDelete}
+            className="ml-auto px-4 py-2 text-sm font-crimson text-crimson hover:text-red-400 transition-colors"
+          >
+            Eliminar colección
           </button>
         </div>
       </form>

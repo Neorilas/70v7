@@ -44,6 +44,12 @@ export default function ProductsPage() {
     fetchProducts(1)
   }, [fetchProducts])
 
+  async function handleDelete(product: Product) {
+    if (!confirm(`¿Eliminar "${product.name}"? Esta acción no se puede deshacer.`)) return
+    const res = await fetch(`/api/admin/products/${product.id}`, { method: "DELETE" })
+    if (res.ok) fetchProducts(pagination.page)
+  }
+
   async function toggleActive(product: Product) {
     await fetch(`/api/admin/products/${product.id}`, {
       method: "PUT",
@@ -161,13 +167,19 @@ export default function ProductsPage() {
                       />
                     </button>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 text-right space-x-3">
                     <Link
                       href={`/admin/productos/${product.id}`}
                       className="text-xs text-gold hover:underline font-crimson"
                     >
                       Editar
                     </Link>
+                    <button
+                      onClick={() => handleDelete(product)}
+                      className="text-xs text-muted hover:text-crimson font-crimson transition-colors"
+                    >
+                      Eliminar
+                    </button>
                   </td>
                 </tr>
               ))
