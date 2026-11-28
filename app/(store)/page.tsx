@@ -13,14 +13,18 @@ export default async function HomePage() {
       orderBy: { sortOrder: "asc" },
     }),
     prisma.product.findMany({
-      where: { active: true, isFeatured: true },
+      where: {
+        active: true,
+        isFeatured: true,
+        collection: { slug: "70v7" },
+      },
       include: {
         images: { where: { isMain: true }, take: 1 },
         variants: { where: { active: true }, select: { stock: true } },
         collection: { select: { name: true, slug: true } },
       },
       orderBy: { sortOrder: "asc" },
-      take: 8,
+      take: 4,
     }),
     prisma.collection.findMany({
       where: { active: true },

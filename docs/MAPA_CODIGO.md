@@ -93,7 +93,7 @@ El pedido se crea como `pending` ANTES del pago. Si el pago falla, queda un pedi
 
 | Página | Fichero | Componentes clave | Server/Client |
 |---|---|---|---|
-| Home | `page.tsx` | HeroSlider, ProductCard, sección valores de marca | Server (fetch directo Prisma). Hero fallback con gradiente y CTA si no hay heroes en BD. Colecciones usan `collection-gradient-N` si no tienen imageUrl |
+| Home | `page.tsx` | HeroSlider, ProductCard, sección valores de marca | Server (fetch directo Prisma). Destacados: solo 4 productos de la colección 70v7 (`collection.slug = "70v7"`). Hero fallback con gradiente y CTA si no hay heroes en BD. Colecciones usan `collection-gradient-N` si no tienen imageUrl |
 | Tienda (catálogo) | `tienda/page.tsx` | ProductCard + filtros colección + paginación | Server |
 | Producto | `tienda/[slug]/page.tsx` + `ProductDetail.tsx` | ProductGallery, VariantSelector, SizeGuide, Button, Badge | Server (data) + Client (interacción) |
 | Colecciones listado | `colecciones/page.tsx` | Cards con imagen y conteo | Server |
