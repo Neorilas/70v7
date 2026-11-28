@@ -71,7 +71,7 @@ export default async function HomePage() {
               </p>
               <Link
                 href="/tienda"
-                className="animate-fade-in-up-delay-2 inline-block border-2 border-gold text-gold px-10 py-4 font-cinzel text-sm font-bold tracking-widest uppercase hover:bg-gold hover:text-bg transition-all duration-300"
+                className="animate-fade-in-up-delay-2 inline-block border-2 border-gold text-gold px-10 py-4 font-cinzel text-sm font-bold tracking-widest uppercase hover:bg-gold hover:text-white transition-all duration-300"
               >
                 Explorar colección
               </Link>

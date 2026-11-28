@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --color-bg: #0A0A0A;
-  --color-surface: #141414;
-  --color-border: #1E1E1E;
-  --color-gold: #C9A84C;
-  --color-gold-muted: #8A6F33;
-  --color-cream: #F5F0E8;
-  --color-crimson: #DC2626;
-  --color-muted: #6B6B6B;
+  --color-bg: #F7F4EF;
+  --color-surface: #EFEBE3;
+  --color-border: #DDD8CC;
+  --color-gold: #5C6B4F;
+  --color-gold-muted: #8A9A7A;
+  --color-cream: #2A2A28;
+  --color-crimson: #B84233;
+  --color-muted: #8A8A82;
   --color-white: #FFFFFF;
 }
 
 @theme inline {
-  --color-bg: #0A0A0A;
-  --color-surface: #141414;
-  --color-border: #1E1E1E;
-  --color-gold: #C9A84C;
-  --color-gold-muted: #8A6F33;
-  --color-cream: #F5F0E8;
-  --color-crimson: #DC2626;
-  --color-muted: #6B6B6B;
+  --color-bg: #F7F4EF;
+  --color-surface: #EFEBE3;
+  --color-border: #DDD8CC;
+  --color-gold: #5C6B4F;
+  --color-gold-muted: #8A9A7A;
+  --color-cream: #2A2A28;
+  --color-crimson: #B84233;
+  --color-muted: #8A8A82;
 
   --font-cinzel: "Cinzel", serif;
   --font-crimson: "Crimson Pro", serif;
@@ -30,6 +30,7 @@
 html {
   background-color: var(--color-bg);
   color: var(--color-cream);
+  color-scheme: light;
 }
 
 body {
@@ -40,7 +41,7 @@ body {
 
 ::selection {
   background-color: var(--color-gold);
-  color: var(--color-bg);
+  color: #FFFFFF;
 }
 
 ::-webkit-scrollbar {
@@ -52,12 +53,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border);
+  background: var(--color-gold-muted);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-muted);
+  background: var(--color-gold);
 }
 
 @keyframes shimmer {
@@ -88,13 +89,13 @@ body {
 }
 
 .hero-gradient {
-  background: radial-gradient(ellipse at 30% 80%, rgba(201, 168, 76, 0.15) 0%, transparent 50%),
-              radial-gradient(ellipse at 70% 20%, rgba(139, 26, 26, 0.1) 0%, transparent 50%),
-              radial-gradient(ellipse at 50% 50%, rgba(20, 20, 20, 1) 0%, rgba(10, 10, 10, 1) 100%);
+  background: radial-gradient(ellipse at 30% 80%, rgba(92, 107, 79, 0.12) 0%, transparent 50%),
+              radial-gradient(ellipse at 70% 20%, rgba(184, 66, 51, 0.08) 0%, transparent 50%),
+              radial-gradient(ellipse at 50% 50%, rgba(239, 235, 227, 1) 0%, rgba(247, 244, 239, 1) 100%);
 }
 
-.collection-gradient-1 { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); }
-.collection-gradient-2 { background: linear-gradient(135deg, #2d1b36 0%, #3d1e4e 50%, #1a1a2e 100%); }
-.collection-gradient-3 { background: linear-gradient(135deg, #1b2d1b 0%, #1e3d2a 50%, #0a1f0a 100%); }
-.collection-gradient-4 { background: linear-gradient(135deg, #2d2a1b 0%, #3d3520 50%, #1a1a0e 100%); }
-.collection-gradient-5 { background: linear-gradient(135deg, #2d1b1b 0%, #3d2020 50%, #1a0e0e 100%); }
+.collection-gradient-1 { background: linear-gradient(135deg, #E8E4D8 0%, #DDD8CC 50%, #D0CAB8 100%); }
+.collection-gradient-2 { background: linear-gradient(135deg, #E4DED6 0%, #D8D0C4 50%, #CCC4B6 100%); }
+.collection-gradient-3 { background: linear-gradient(135deg, #DEE6DC 0%, #D2DCD0 50%, #C6D4C2 100%); }
+.collection-gradient-4 { background: linear-gradient(135deg, #E6E2D6 0%, #DCD6C6 50%, #D0C8B4 100%); }
+.collection-gradient-5 { background: linear-gradient(135deg, #E8DCD8 0%, #DCD0CC 50%, #D0C2BC 100%); }

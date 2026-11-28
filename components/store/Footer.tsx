@@ -1,4 +1,5 @@
 import Link from "next/link"
+import Image from "next/image"
 
 export function Footer() {
   return (
@@ -7,9 +8,13 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Brand */}
           <div>
-            <p className="font-cinzel text-xl font-bold text-gold tracking-[0.2em] mb-3">
-              70V7
-            </p>
+            <Image
+              src="/images/logo.png"
+              alt="70V7"
+              width={120}
+              height={56}
+              className="h-10 w-auto mb-3"
+            />
             <p className="text-sm text-muted leading-relaxed">
               Hasta 70 veces 7. Ropa con mensaje catolico y estetica friki.
             </p>

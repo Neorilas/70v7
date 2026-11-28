@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { useCart } from "@/lib/cart"
 
 const NAV_LINKS = [
@@ -17,7 +18,7 @@ export function Header() {
 
   return (
     <>
-      <div className="bg-gold text-bg text-center py-1.5 text-xs font-cinzel tracking-widest">
+      <div className="bg-gold text-white text-center py-1.5 text-xs font-cinzel tracking-widest">
         Envio gratis a partir de 60&euro;
       </div>
       <header className="sticky top-0 z-40 bg-bg/95 backdrop-blur-sm border-b border-border">
@@ -51,8 +52,15 @@ export function Header() {
           </nav>
 
           {/* Logo center */}
-          <Link href="/" className="font-cinzel text-2xl font-bold text-gold tracking-[0.2em]">
-            70V7
+          <Link href="/" className="flex items-center">
+            <Image
+              src="/images/logo.png"
+              alt="70V7"
+              width={120}
+              height={56}
+              className="h-10 w-auto"
+              priority
+            />
           </Link>
 
           {/* Right icons */}

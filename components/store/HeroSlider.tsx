@@ -44,14 +44,14 @@ export function HeroSlider({ slides }: HeroSliderProps) {
       {/* Background */}
       <div
         className="absolute inset-0 transition-colors duration-700"
-        style={{ backgroundColor: slide.bgColor || "#0A0A0A" }}
+        style={{ backgroundColor: slide.bgColor || "#F7F4EF" }}
       >
         {slide.imageUrl ? (
           <Image
             src={slide.imageUrl}
             alt={slide.title || ""}
             fill
-            className="object-cover opacity-60"
+            className="object-cover opacity-80"
             priority={current === 0}
             sizes="100vw"
           />
@@ -82,14 +82,14 @@ export function HeroSlider({ slides }: HeroSliderProps) {
           {slide.ctaText && slide.ctaUrl ? (
             <Link
               href={slide.ctaUrl}
-              className="animate-fade-in-up-delay-2 inline-block bg-gold text-bg px-10 py-4 font-cinzel text-sm font-bold tracking-widest uppercase hover:bg-cream hover:text-bg transition-all duration-300 w-fit"
+              className="animate-fade-in-up-delay-2 inline-block bg-gold text-white px-10 py-4 font-cinzel text-sm font-bold tracking-widest uppercase hover:bg-cream hover:text-white transition-all duration-300 w-fit"
             >
               {slide.ctaText}
             </Link>
           ) : (
             <Link
               href="/tienda"
-              className="animate-fade-in-up-delay-2 inline-block border-2 border-gold text-gold px-10 py-4 font-cinzel text-sm font-bold tracking-widest uppercase hover:bg-gold hover:text-bg transition-all duration-300 w-fit"
+              className="animate-fade-in-up-delay-2 inline-block border-2 border-gold text-gold px-10 py-4 font-cinzel text-sm font-bold tracking-widest uppercase hover:bg-gold hover:text-white transition-all duration-300 w-fit"
             >
               Explorar tienda
             </Link>
