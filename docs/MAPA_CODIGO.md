@@ -10,7 +10,7 @@
 | Fichero | Qué hace | Trampas / notas |
 |---|---|---|
 | `app/layout.tsx` | Root layout: carga fuentes (Cinzel, Crimson Pro, JetBrains Mono), metadatos globales, `lang="es"`. Si SITE_URL tiene "prueba", pone `noindex` | La variable `--font-cinzel` etc. se definen como CSS custom properties de Next.js Font |
-| `app/globals.css` | Variables de color (`--color-gold`, `--color-bg`, etc.) y `@theme inline` para Tailwind v4. Scrollbar custom | Tailwind v4 usa `@theme inline` en vez del `theme.extend` del config |
+| `app/globals.css` | Variables de color (`--color-gold`, `--color-bg`, etc.), `@theme inline` para Tailwind v4, animaciones (shimmer, float, fade-in-up), gradientes hero y colecciones, scrollbar custom | Tailwind v4 usa `@theme inline` en vez del `theme.extend` del config. Las clases `.hero-gradient` y `.collection-gradient-N` se usan cuando no hay imagen |
 | `middleware.ts` | Protege `/admin` (requiere role=admin) y `/cuenta` (requiere sesión). Usa `getToken` de next-auth/jwt | Aviso de deprecación en Next.js 16 sobre middleware convention — funciona pero sale warning en build |
 | `package.json` | Next.js 16.2.6, React 19, Prisma 5, Zod 4, Zustand 5, Stripe 22, Auth.js beta 31 | `db:tunnel` abre túnel SSH al PostgreSQL de Hetzner en puerto 55433 |
 | `prisma/schema.prisma` | 11 modelos + enum + PostgreSQL. PasswordResetToken añadido post-CONTEXTO_PROYECTO | La BD pasó de MySQL a PostgreSQL. Los `@db.VarChar` y `@db.Text` siguen siendo válidos en PG |
@@ -92,7 +92,7 @@ El pedido se crea como `pending` ANTES del pago. Si el pago falla, queda un pedi
 
 | Página | Fichero | Componentes clave | Server/Client |
 |---|---|---|---|
-| Home | `page.tsx` | HeroSlider, ProductCard | Server (fetch directo Prisma) |
+| Home | `page.tsx` | HeroSlider, ProductCard, sección valores de marca | Server (fetch directo Prisma). Hero fallback con gradiente y CTA si no hay heroes en BD. Colecciones usan `collection-gradient-N` si no tienen imageUrl |
 | Tienda (catálogo) | `tienda/page.tsx` | ProductCard + filtros colección + paginación | Server |
 | Producto | `tienda/[slug]/page.tsx` + `ProductDetail.tsx` | ProductGallery, VariantSelector, SizeGuide, Button, Badge | Server (data) + Client (interacción) |
 | Colecciones listado | `colecciones/page.tsx` | Cards con imagen y conteo | Server |
@@ -159,8 +159,8 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 |---|---|
 | `Header.tsx` | Barra "envío gratis 60€", nav desktop/mobile hamburger, logo centrado, iconos cuenta y carrito con badge |
 | `Footer.tsx` | 3 columnas: marca, links tienda, info. Copyright + "Mateo 18:22" |
-| `HeroSlider.tsx` | Slider automático (6s), flechas, dots, imagen de fondo con gradient |
-| `ProductCard.tsx` | Imagen cuadrada, badges (Agotado/Oferta), hover scale, precio dorado/tachado |
+| `HeroSlider.tsx` | Slider automático (6s), flechas, dots, imagen de fondo con gradient. Fallback `.hero-gradient` + círculos decorativos dorados si no hay imageUrl. CTA "Explorar tienda" cuando no hay ctaUrl |
+| `ProductCard.tsx` | Imagen cuadrada, badges (Agotado/Oferta), hover: zoom 110%, borde dorado, overlay gradiente, etiqueta "Ver producto", precio dorado/tachado |
 | `ProductGallery.tsx` | Imagen principal + thumbnails + modal zoom fullscreen |
 | `VariantSelector.tsx` | Botones talla + círculos color. Cruza size×color para encontrar variante |
 | `CollectionBanner.tsx` | Hero banner con imagen, gradiente y título |

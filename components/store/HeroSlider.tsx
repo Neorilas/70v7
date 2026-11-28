@@ -40,13 +40,13 @@ export function HeroSlider({ slides }: HeroSliderProps) {
   const slide = slides[current]
 
   return (
-    <section className="relative w-full h-[70vh] min-h-[400px] max-h-[700px] overflow-hidden">
+    <section className="relative w-full h-[80vh] min-h-[500px] max-h-[800px] overflow-hidden">
       {/* Background */}
       <div
         className="absolute inset-0 transition-colors duration-700"
         style={{ backgroundColor: slide.bgColor || "#0A0A0A" }}
       >
-        {slide.imageUrl && (
+        {slide.imageUrl ? (
           <Image
             src={slide.imageUrl}
             alt={slide.title || ""}
@@ -55,30 +55,46 @@ export function HeroSlider({ slides }: HeroSliderProps) {
             priority={current === 0}
             sizes="100vw"
           />
+        ) : (
+          <div className="absolute inset-0 hero-gradient" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-bg/50 to-transparent" />
       </div>
 
+      {/* Decorative elements */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] border border-gold/5 rounded-full" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] border border-gold/8 rounded-full" />
+
       {/* Content */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 h-full flex flex-col justify-end pb-16">
-        {slide.title && (
-          <h1 className="font-cinzel text-3xl md:text-5xl lg:text-6xl font-bold text-cream tracking-wider mb-3 max-w-2xl">
-            {slide.title}
-          </h1>
-        )}
-        {slide.subtitle && (
-          <p className="text-base md:text-lg text-cream/70 mb-6 max-w-xl leading-relaxed">
-            {slide.subtitle}
-          </p>
-        )}
-        {slide.ctaText && slide.ctaUrl && (
-          <Link
-            href={slide.ctaUrl}
-            className="inline-block bg-gold text-bg px-8 py-3.5 font-cinzel text-sm font-bold tracking-widest uppercase hover:bg-gold-muted transition-colors w-fit"
-          >
-            {slide.ctaText}
-          </Link>
-        )}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 h-full flex flex-col justify-center">
+        <div className="max-w-2xl">
+          {slide.title && (
+            <h1 className="font-cinzel text-4xl md:text-6xl lg:text-7xl font-bold text-cream tracking-wider mb-4 animate-fade-in-up leading-[1.1]">
+              {slide.title}
+            </h1>
+          )}
+          {slide.subtitle && (
+            <p className="text-lg md:text-xl text-cream/60 mb-8 max-w-xl leading-relaxed animate-fade-in-up-delay">
+              {slide.subtitle}
+            </p>
+          )}
+          {slide.ctaText && slide.ctaUrl ? (
+            <Link
+              href={slide.ctaUrl}
+              className="animate-fade-in-up-delay-2 inline-block bg-gold text-bg px-10 py-4 font-cinzel text-sm font-bold tracking-widest uppercase hover:bg-cream hover:text-bg transition-all duration-300 w-fit"
+            >
+              {slide.ctaText}
+            </Link>
+          ) : (
+            <Link
+              href="/tienda"
+              className="animate-fade-in-up-delay-2 inline-block border-2 border-gold text-gold px-10 py-4 font-cinzel text-sm font-bold tracking-widest uppercase hover:bg-gold hover:text-bg transition-all duration-300 w-fit"
+            >
+              Explorar tienda
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* Navigation arrows */}
