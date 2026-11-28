@@ -9,10 +9,18 @@
 
 | Fichero | Qué hace | Trampas / notas |
 |---|---|---|
-| `app/layout.tsx` | Root layout: carga fuentes (Cinzel, Crimson Pro, JetBrains Mono), metadatos globales, `lang="es"`. Si SITE_URL NO contiene "70v7.es", pone `noindex` (bloquea todo excepto producción) | La variable `--font-cinzel` etc. se definen como CSS custom properties de Next.js Font |
+| `app/layout.tsx` | Root layout: carga fuentes (Cinzel, Crimson Pro, JetBrains Mono) con `display:"swap"`, metadatos globales con OG, Twitter Card, canonical, icons y manifest, `lang="es"`. Si SITE_URL NO contiene "70v7.es", pone `noindex` | Las fuentes usan `display:"swap"` para CLS. OG global con `locale:"es_ES"` y `siteName:"70v7"` |
+| `app/sitemap.ts` | Sitemap dinámico: páginas estáticas + productos y colecciones activas de Prisma con `updatedAt` | Se sirve en `/sitemap.xml`. Excluye rutas privadas (auth, admin, cuenta, checkout) |
+| `app/robots.ts` | robots.txt dinámico: en producción permite rastreo con Disallow de `/admin/`, `/api/`, `/cuenta/`, `/checkout/`, auth. En staging devuelve `Disallow: /` | Declara sitemap en producción |
+| `app/not-found.tsx` | Página 404 personalizada en español con links a inicio y tienda | `robots: noindex` |
+| `app/error.tsx` | Página de error con botón reintentar (client component) | — |
+| `app/global-error.tsx` | Error boundary global con estilos inline (sin depender de CSS) | — |
+| `components/seo/JsonLd.tsx` | Componentes SEO: `JsonLd` (inyección genérica), `organizationJsonLd`, `websiteJsonLd` (con SearchAction), `productJsonLd` (Product+Offer+shipping), `breadcrumbJsonLd`, `collectionJsonLd` (CollectionPage+ItemList) | El `BASE` viene de `NEXT_PUBLIC_SITE_URL`. Las imágenes se resuelven a URL absoluta |
+| `public/manifest.json` | Web App Manifest: nombre, theme_color oliva, background_color marfil, icono logo.png | — |
 | `app/globals.css` | Variables de color (`--color-gold`, `--color-bg`, etc.), `@theme inline` para Tailwind v4, animaciones (shimmer, float, fade-in-up), gradientes hero y colecciones, scrollbar custom | Tailwind v4 usa `@theme inline` en vez del `theme.extend` del config. Las clases `.hero-gradient` y `.collection-gradient-N` se usan cuando no hay imagen. **Paleta Marfil y oliva**: fondo claro `#F7F4EF`, acento oliva `#5C6B4F`, texto `#2A2A28`. Los nombres de variables (`gold`, `cream`) son legacy del tema oscuro anterior pero los valores son los de la paleta clara. `--color-crimson` es `#B84233` |
 | `public/images/logo.png` | Logo oficial 70V7 (negro sobre fondo blanco). Se usa en Header y Footer con `next/image` | El logo es negro; en fondos oscuros necesitaría `filter: invert(1)` |
 | `middleware.ts` | Protege `/admin` (requiere role=admin) y `/cuenta` (requiere sesión). Usa `getToken` de next-auth/jwt | Aviso de deprecación en Next.js 16 sobre middleware convention — funciona pero sale warning en build |
+| `next.config.ts` | Standalone output + optimización de imágenes: AVIF/WebP, deviceSizes reducidos (640–1920), caché de imágenes 1 año | — |
 | `package.json` | Next.js 16.2.6, React 19, Prisma 5, Zod 4, Zustand 5, Stripe 22, Auth.js beta 31 | `db:tunnel` abre túnel SSH al PostgreSQL de Hetzner en puerto 55433 |
 | `prisma/schema.prisma` | 11 modelos + enum + PostgreSQL. PasswordResetToken añadido post-CONTEXTO_PROYECTO | La BD pasó de MySQL a PostgreSQL. Los `@db.VarChar` y `@db.Text` siguen siendo válidos en PG |
 
@@ -93,11 +101,11 @@ El pedido se crea como `pending` ANTES del pago. Si el pago falla, queda un pedi
 
 | Página | Fichero | Componentes clave | Server/Client |
 |---|---|---|---|
-| Home | `page.tsx` | HeroSlider, ProductCard, sección valores de marca | Server (fetch directo Prisma). Destacados: 4 productos al azar de la colección 70v7 (`collection.slug = "70v7"`, se barajan en JS). Hero fallback con gradiente y CTA si no hay heroes en BD. Colecciones usan `collection-gradient-N` si no tienen imageUrl |
-| Tienda (catálogo) | `tienda/page.tsx` | ProductCard + filtros colección + paginación | Server |
-| Producto | `tienda/[slug]/page.tsx` + `ProductDetail.tsx` | ProductGallery, VariantSelector, SizeGuide, Button, Badge | Server (data) + Client (interacción) |
+| Home | `page.tsx` | HeroSlider, ProductCard, sección valores de marca, **JSON-LD Organization + WebSite (con SearchAction)** | Server (fetch directo Prisma). Destacados: 4 productos al azar de la colección 70v7 (`collection.slug = "70v7"`, se barajan en JS). Hero fallback con gradiente y CTA si no hay heroes en BD. Colecciones usan `collection-gradient-N` si no tienen imageUrl |
+| Tienda (catálogo) | `tienda/page.tsx` | ProductCard + filtros colección + paginación. **generateMetadata dinámico**: canonical `/tienda`, `noindex` en URLs con filtros (`?collection=`, `?search=`) | Server |
+| Producto | `tienda/[slug]/page.tsx` + `ProductDetail.tsx` | ProductGallery, VariantSelector, SizeGuide, Button, Badge. **JSON-LD Product+Offer+BreadcrumbList**, breadcrumbs visibles, OG completo con imagen, Twitter Card summary_large_image | Server (data) + Client (interacción) |
 | Colecciones listado | `colecciones/page.tsx` | Cards con imagen y conteo | Server |
-| Colección detalle | `colecciones/[slug]/page.tsx` | CollectionBanner, ProductCard | Server |
+| Colección detalle | `colecciones/[slug]/page.tsx` | CollectionBanner, ProductCard. **JSON-LD CollectionPage+ItemList+BreadcrumbList**, OG con canonical | Server |
 | Checkout | `checkout/page.tsx` | CheckoutForm (2 pasos: envío + Stripe Elements) | Client |
 | Confirmación | `checkout/confirmacion/page.tsx` | — | Pendiente de verificar contenido |
 | Tallajes | `tallajes/page.tsx` | Tabla estática de tallas | Pendiente de verificar contenido |

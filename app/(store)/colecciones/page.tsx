@@ -6,8 +6,13 @@ import Image from "next/image"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-  title: "Colecciones",
-  description: "Explora todas las colecciones de 70v7. Ropa catolica con estetica friki.",
+  title: "Colecciones — Ropa Católica 70v7",
+  description: "Explora todas las colecciones de 70v7. Ropa católica con estética friki. Encuentra tu estilo entre nuestras líneas únicas.",
+  alternates: { canonical: "/colecciones" },
+  openGraph: {
+    title: "Colecciones — Ropa Católica | 70v7",
+    description: "Explora todas las colecciones de 70v7. Ropa católica con estética friki.",
+  },
 }
 
 export default async function ColeccionesPage() {

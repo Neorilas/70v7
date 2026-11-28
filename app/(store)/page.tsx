@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic"
 import { prisma } from "@/lib/db"
 import { HeroSlider } from "@/components/store/HeroSlider"
 import { ProductCard } from "@/components/store/ProductCard"
+import { JsonLd, organizationJsonLd, websiteJsonLd } from "@/components/seo/JsonLd"
 import Link from "next/link"
 import Image from "next/image"
 
@@ -54,6 +55,9 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={organizationJsonLd()} />
+      <JsonLd data={websiteJsonLd()} />
+
       {/* Hero */}
       {heroSlides.length > 0 ? (
         <HeroSlider slides={heroSlides} />

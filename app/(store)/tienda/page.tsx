@@ -5,13 +5,24 @@ import { ProductCard } from "@/components/store/ProductCard"
 import Link from "next/link"
 import type { Metadata } from "next"
 
-export const metadata: Metadata = {
-  title: "Tienda",
-  description: "Explora nuestra coleccion de camisetas catolicas con estetica friki. Disenos unicos que mezclan fe y cultura pop.",
-}
-
 interface Props {
   searchParams: Promise<{ collection?: string; page?: string; search?: string }>
+}
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const params = await searchParams
+  const hasFilters = params.collection || params.search
+
+  return {
+    title: "Tienda — Camisetas Católicas",
+    description: "Explora nuestra colección de camisetas católicas con estética friki. Diseños únicos que mezclan fe y cultura pop. Envío gratis desde 60 €.",
+    alternates: { canonical: "/tienda" },
+    openGraph: {
+      title: "Tienda — Camisetas Católicas | 70v7",
+      description: "Explora nuestra colección de camisetas católicas con estética friki. Diseños únicos que mezclan fe y cultura pop.",
+    },
+    ...(hasFilters && { robots: { index: false, follow: true } }),
+  }
 }
 
 export default async function TiendaPage({ searchParams }: Props) {

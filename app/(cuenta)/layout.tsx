@@ -1,6 +1,11 @@
 import { Header } from "@/components/store/Header"
 import { Footer } from "@/components/store/Footer"
 import { AccountNav } from "@/components/store/AccountNav"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+}
 
 export default function CuentaLayout({ children }: { children: React.ReactNode }) {
   return (

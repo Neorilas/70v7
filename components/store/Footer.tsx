@@ -10,13 +10,13 @@ export function Footer() {
           <div>
             <Image
               src="/images/logo.png"
-              alt="70V7"
+              alt="70V7 — Ropa católica"
               width={120}
               height={56}
               className="h-10 w-auto mb-3"
             />
             <p className="text-sm text-muted leading-relaxed">
-              Hasta 70 veces 7. Ropa con mensaje catolico y estetica friki.
+              Hasta 70 veces 7. Ropa con mensaje católico y estética friki.
             </p>
           </div>
 
@@ -25,13 +25,13 @@ export function Footer() {
             <h3 className="font-cinzel text-xs tracking-widest uppercase text-cream mb-4">Tienda</h3>
             <nav className="flex flex-col gap-2">
               <Link href="/tienda" className="text-sm text-muted hover:text-gold transition-colors">
-                Catalogo
+                Catálogo
               </Link>
               <Link href="/colecciones" className="text-sm text-muted hover:text-gold transition-colors">
                 Colecciones
               </Link>
               <Link href="/tallajes" className="text-sm text-muted hover:text-gold transition-colors">
-                Guia de tallas
+                Guía de tallas
               </Link>
             </nav>
           </div>

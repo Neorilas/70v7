@@ -5,6 +5,7 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { ProductGallery } from "@/components/store/ProductGallery"
 import { ProductDetail } from "./ProductDetail"
+import { JsonLd, productJsonLd, breadcrumbJsonLd } from "@/components/seo/JsonLd"
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -19,10 +20,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!product) return { title: "Producto no encontrado" }
 
+  const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"
   return {
     title: product.name,
-    description: product.shortDesc || `${product.name} — Ropa catolica con estetica friki.`,
+    description: product.shortDesc || `${product.name} — Ropa católica con estética friki. Compra online en 70v7.`,
+    alternates: { canonical: `/tienda/${slug}` },
     openGraph: {
+      title: `${product.name} | 70v7`,
+      description: product.shortDesc || `${product.name} — Ropa católica con estética friki.`,
+      type: "website",
+      url: `${BASE}/tienda/${slug}`,
+      images: product.images[0]?.url ? [{ url: product.images[0].url, alt: product.name }] : [],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.name} | 70v7`,
+      description: product.shortDesc || `${product.name} — Ropa católica 70v7`,
       images: product.images[0]?.url ? [product.images[0].url] : [],
     },
   }
@@ -41,6 +54,9 @@ export default async function ProductPage({ params }: Props) {
   })
 
   if (!product) notFound()
+
+  const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"
+  const totalStock = product.variants.reduce((sum, v) => sum + v.stock, 0)
 
   const serialized = {
     id: product.id,
@@ -67,6 +83,52 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
+      <JsonLd data={productJsonLd({
+        name: product.name,
+        description: product.description,
+        slug: product.slug,
+        price: Number(product.price),
+        comparePrice: product.comparePrice ? Number(product.comparePrice) : null,
+        image: product.images[0]?.url || null,
+        inStock: totalStock > 0,
+        sku: product.sku,
+        collection: product.collection?.name || null,
+      })} />
+      <JsonLd data={breadcrumbJsonLd([
+        { name: "Inicio", url: BASE },
+        { name: "Tienda", url: `${BASE}/tienda` },
+        ...(product.collection ? [{ name: product.collection.name, url: `${BASE}/colecciones/${product.collection.slug}` }] : []),
+        { name: product.name, url: `${BASE}/tienda/${product.slug}` },
+      ])} />
+
+      <nav aria-label="Migas de pan" className="mb-6 text-sm text-cream/50">
+        <ol className="flex flex-wrap gap-1 items-center" itemScope itemType="https://schema.org/BreadcrumbList">
+          <li itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
+            <a href="/" itemProp="item" className="hover:text-gold transition-colors"><span itemProp="name">Inicio</span></a>
+            <meta itemProp="position" content="1" />
+          </li>
+          <li className="mx-1">/</li>
+          <li itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
+            <a href="/tienda" itemProp="item" className="hover:text-gold transition-colors"><span itemProp="name">Tienda</span></a>
+            <meta itemProp="position" content="2" />
+          </li>
+          {product.collection && (
+            <>
+              <li className="mx-1">/</li>
+              <li itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
+                <a href={`/colecciones/${product.collection.slug}`} itemProp="item" className="hover:text-gold transition-colors"><span itemProp="name">{product.collection.name}</span></a>
+                <meta itemProp="position" content="3" />
+              </li>
+            </>
+          )}
+          <li className="mx-1">/</li>
+          <li itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
+            <span itemProp="name" className="text-cream/80">{product.name}</span>
+            <meta itemProp="position" content={product.collection ? "4" : "3"} />
+          </li>
+        </ol>
+      </nav>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
         {/* Gallery */}
         <ProductGallery images={serialized.images} productName={serialized.name} />
@@ -79,7 +141,7 @@ export default async function ProductPage({ params }: Props) {
       {serialized.description && (
         <div className="mt-12 border-t border-border pt-8 max-w-3xl">
           <h2 className="font-cinzel text-sm tracking-widest uppercase text-cream mb-4">
-            Descripcion
+            Descripción
           </h2>
           <div className="text-sm text-cream/70 leading-relaxed whitespace-pre-line">
             {serialized.description}

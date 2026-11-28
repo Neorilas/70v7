@@ -5,6 +5,7 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { CollectionBanner } from "@/components/store/CollectionBanner"
 import { ProductCard } from "@/components/store/ProductCard"
+import { JsonLd, collectionJsonLd, breadcrumbJsonLd } from "@/components/seo/JsonLd"
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -17,11 +18,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     select: { name: true, description: true },
   })
 
-  if (!collection) return { title: "Coleccion no encontrada" }
+  if (!collection) return { title: "Colección no encontrada" }
 
+  const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"
   return {
-    title: collection.name,
-    description: collection.description || `Coleccion ${collection.name} — 70v7`,
+    title: `${collection.name} — Colección 70v7`,
+    description: collection.description || `Colección ${collection.name} de ropa católica. Descubre los diseños únicos de 70v7.`,
+    alternates: { canonical: `/colecciones/${slug}` },
+    openGraph: {
+      title: `${collection.name} | 70v7`,
+      description: collection.description || `Colección ${collection.name} — 70v7`,
+      url: `${BASE}/colecciones/${slug}`,
+    },
   }
 }
 
@@ -55,8 +63,22 @@ export default async function CollectionPage({ params }: Props) {
     collection: p.collection,
   }))
 
+  const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"
+
   return (
     <>
+      <JsonLd data={collectionJsonLd({
+        name: collection.name,
+        description: collection.description,
+        slug: collection.slug,
+        products: mapped.map((p) => ({ name: p.name, slug: p.slug })),
+      })} />
+      <JsonLd data={breadcrumbJsonLd([
+        { name: "Inicio", url: BASE },
+        { name: "Colecciones", url: `${BASE}/colecciones` },
+        { name: collection.name, url: `${BASE}/colecciones/${collection.slug}` },
+      ])} />
+
       <CollectionBanner
         name={collection.name}
         description={collection.description}
@@ -72,7 +94,7 @@ export default async function CollectionPage({ params }: Props) {
           </div>
         ) : (
           <div className="text-center py-20">
-            <p className="text-muted text-lg">No hay productos en esta coleccion</p>
+            <p className="text-muted text-lg">No hay productos en esta colección</p>
           </div>
         )}
       </div>
