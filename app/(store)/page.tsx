@@ -15,7 +15,6 @@ export default async function HomePage() {
     prisma.product.findMany({
       where: {
         active: true,
-        isFeatured: true,
         collection: { slug: "70v7" },
       },
       include: {
@@ -23,14 +22,14 @@ export default async function HomePage() {
         variants: { where: { active: true }, select: { stock: true } },
         collection: { select: { name: true, slug: true } },
       },
-      orderBy: { sortOrder: "asc" },
-      take: 4,
     }),
     prisma.collection.findMany({
       where: { active: true },
       orderBy: { sortOrder: "asc" },
     }),
   ])
+
+  const shuffled = featuredProducts.sort(() => Math.random() - 0.5).slice(0, 4)
 
   const heroSlides = heroes.map((h) => ({
     id: h.id,
@@ -42,7 +41,7 @@ export default async function HomePage() {
     bgColor: h.bgColor,
   }))
 
-  const products = featuredProducts.map((p) => ({
+  const products = shuffled.map((p) => ({
     id: p.id,
     slug: p.slug,
     name: p.name,
