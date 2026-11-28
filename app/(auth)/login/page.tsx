@@ -25,11 +25,35 @@ function LoginForm() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({})
   const [loading, setLoading] = useState(false)
+
+  function validate(): boolean {
+    const errors: { email?: string; password?: string } = {}
+
+    if (!email.trim()) {
+      errors.email = "El email es obligatorio"
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errors.email = "Formato de email no válido"
+    }
+
+    if (!password) {
+      errors.password = "La contraseña es obligatoria"
+    } else if (password.length < 6) {
+      errors.password = "La contraseña debe tener al menos 6 caracteres"
+    }
+
+    setFieldErrors(errors)
+    return Object.keys(errors).length === 0
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError("")
+    setFieldErrors({})
+
+    if (!validate()) return
+
     setLoading(true)
 
     const result = await signIn("credentials", {
@@ -77,9 +101,9 @@ function LoginForm() {
           label="Email"
           type="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => { setEmail(e.target.value); setFieldErrors((prev) => ({ ...prev, email: undefined })) }}
           placeholder="tu@email.com"
-          required
+          error={fieldErrors.email}
           autoComplete="email"
         />
         <Input
@@ -87,9 +111,9 @@ function LoginForm() {
           label="Contraseña"
           type="password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => { setPassword(e.target.value); setFieldErrors((prev) => ({ ...prev, password: undefined })) }}
           placeholder="********"
-          required
+          error={fieldErrors.password}
           autoComplete="current-password"
         />
 

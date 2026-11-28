@@ -9,8 +9,8 @@
 
 | Fichero | Qué hace | Trampas / notas |
 |---|---|---|
-| `app/layout.tsx` | Root layout: carga fuentes (Cinzel, Crimson Pro, JetBrains Mono), metadatos globales, `lang="es"`. Si SITE_URL tiene "prueba", pone `noindex` | La variable `--font-cinzel` etc. se definen como CSS custom properties de Next.js Font |
-| `app/globals.css` | Variables de color (`--color-gold`, `--color-bg`, etc.), `@theme inline` para Tailwind v4, animaciones (shimmer, float, fade-in-up), gradientes hero y colecciones, scrollbar custom | Tailwind v4 usa `@theme inline` en vez del `theme.extend` del config. Las clases `.hero-gradient` y `.collection-gradient-N` se usan cuando no hay imagen |
+| `app/layout.tsx` | Root layout: carga fuentes (Cinzel, Crimson Pro, JetBrains Mono), metadatos globales, `lang="es"`. Si SITE_URL NO contiene "70v7.es", pone `noindex` (bloquea todo excepto producción) | La variable `--font-cinzel` etc. se definen como CSS custom properties de Next.js Font |
+| `app/globals.css` | Variables de color (`--color-gold`, `--color-bg`, etc.), `@theme inline` para Tailwind v4, animaciones (shimmer, float, fade-in-up), gradientes hero y colecciones, scrollbar custom | Tailwind v4 usa `@theme inline` en vez del `theme.extend` del config. Las clases `.hero-gradient` y `.collection-gradient-N` se usan cuando no hay imagen. `--color-crimson` es `#DC2626` (rojo brillante para contraste sobre fondo oscuro) |
 | `middleware.ts` | Protege `/admin` (requiere role=admin) y `/cuenta` (requiere sesión). Usa `getToken` de next-auth/jwt | Aviso de deprecación en Next.js 16 sobre middleware convention — funciona pero sale warning en build |
 | `package.json` | Next.js 16.2.6, React 19, Prisma 5, Zod 4, Zustand 5, Stripe 22, Auth.js beta 31 | `db:tunnel` abre túnel SSH al PostgreSQL de Hetzner en puerto 55433 |
 | `prisma/schema.prisma` | 11 modelos + enum + PostgreSQL. PasswordResetToken añadido post-CONTEXTO_PROYECTO | La BD pasó de MySQL a PostgreSQL. Los `@db.VarChar` y `@db.Text` siguen siendo válidos en PG |
@@ -110,7 +110,7 @@ Header + CartDrawer + main + Footer
 
 | Página | Fichero | Notas |
 |---|---|---|
-| Login | `login/page.tsx` | Suspense boundary, `signIn("credentials")`, redirect a callbackUrl |
+| Login | `login/page.tsx` | Suspense boundary, `signIn("credentials")`, redirect a callbackUrl. Validación cliente: email obligatorio/formato, contraseña obligatoria/min 6 chars. Error general "Email o contraseña incorrectos" tras fallo de auth |
 | Registro | `registro/page.tsx` | Formulario → POST `/api/auth/register` → redirect login |
 | Recuperar password | `recuperar/page.tsx` | Formulario email → POST `/api/auth/forgot-password` |
 | Reset password | `recuperar/reset/page.tsx` | Token de URL → POST `/api/auth/reset-password` |
@@ -267,6 +267,6 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 
 ### Lo que falta
 
-1. **Deploy temporal** — Desplegar en `70v7.91-107-235-70.sslip.io` y validar (ver `PLAN_DEPLOY_STAGING.md`)
+1. **Deploy temporal activo** — `https://70v7.91-107-235-70.sslip.io` funcionando. Faltan claves Stripe/Resend para checkout
 2. **Cutover** — Pasar a `70v7.es` (DNS + Stripe live + webhook prod)
-3. **Verificación visual** — No se ha probado en navegador con el entorno local levantado
+3. **Verificación visual** — Verificado en local: home, tienda, login con validación de errores
