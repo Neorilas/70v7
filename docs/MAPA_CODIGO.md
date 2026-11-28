@@ -241,9 +241,14 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 
 | Fichero | Qué hace |
 |---|---|
-| `Dockerfile` | Build multi-stage para despliegue en contenedor |
-| `ecosystem.config.js` | Config PM2 para producción (puerto 3000) |
-| `PLAN_DEPLOY_STAGING.md` | Plan de deploy staging (en progreso) |
+| `Dockerfile` | Build multi-stage (node:22-slim, standalone output) para contenedor Docker |
+| `docker-compose.yml` | Contenedor `70v7-app` con `mem_limit: 512m`, healthcheck, redes `proxy-net` (Caddy) + `maraya_default` (PostgreSQL) |
+| `.dockerignore` | Excluye node_modules, .next, .env, scripts/, tests/, *.md |
+| `deploy.sh` | Deploy en Hetzner: git pull, docker build, recrear contenedor, limpiar caché, esperar healthcheck |
+| `PLAN_DEPLOY_STAGING.md` | Plan de migración: sslip.io temporal → cutover a 70v7.es |
+
+> PM2 y Nginx eliminados: el servidor usa Docker + Caddy compartido (§2.3 de INFRAESTRUCTURA.md).
+> El Caddy compartido está en `/root/caddy/Caddyfile` y gestiona HTTPS automáticamente.
 
 ---
 
@@ -262,6 +267,6 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 
 ### Lo que falta
 
-1. **Tests** — Cobertura 0%. Objetivo: 90%. No hay runner configurado (ni Vitest ni Jest)
-2. **Deploy producción** — Dockerfile existe, falta: deploy real, SSL, Stripe live, webhook prod, cambio DNS
+1. **Deploy temporal** — Desplegar en `70v7.91-107-235-70.sslip.io` y validar (ver `PLAN_DEPLOY_STAGING.md`)
+2. **Cutover** — Pasar a `70v7.es` (DNS + Stripe live + webhook prod)
 3. **Verificación visual** — No se ha probado en navegador con el entorno local levantado

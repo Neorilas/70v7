@@ -9,7 +9,7 @@
 - Prisma v5 + PostgreSQL 16 (Hetzner Docker, bind 127.0.0.1:5432)
 - Auth.js v5 (next-auth beta) — JWT + roles (admin/customer)
 - Stripe (pagos inline) + Resend (emails) + Zustand (carrito)
-- Despliegue: PM2 + Nginx en Hetzner
+- Despliegue: Docker + Caddy compartido en Hetzner
 
 ## Hetzner (compartido con maraya, fundación, bolsa-análisis)
 - IP: 91.107.235.70 — SSH alias `maraya` (key `~/.ssh/maraya_hetzner`)
@@ -27,9 +27,9 @@
 
 ## Estado actual
 - FASES 1–7 completadas: setup, API routes, frontend tienda, auth/cuenta, admin, emails, migración datos
-- FASE 8 en progreso: Dockerfile y config de deploy preparados, falta deploy real
-- **Tests**: cobertura 0%. Objetivo mínimo: 90%. Falta configurar runner (Vitest)
-- Siguiente: configurar Vitest + escribir tests + deploy
+- FASE 8 en progreso: Docker + Caddy preparados, falta deploy en `70v7.91-107-235-70.sslip.io` y cutover a `70v7.es`
+- **Tests**: Vitest configurado, 137 tests, cobertura >90%
+- Siguiente: deploy temporal → validación → cutover
 
 ## Normas de desarrollo
 - Cobertura de tests mínima: **90%**

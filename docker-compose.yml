@@ -4,17 +4,24 @@ services:
       context: .
       dockerfile: Dockerfile
     image: 70v7-app:latest
-    container_name: 70v7-staging
+    container_name: 70v7-app
     restart: unless-stopped
     env_file: .env
     environment:
       NODE_ENV: production
       PORT: "3000"
+    mem_limit: 512m
     networks:
       - proxy-net
       - maraya_default
     expose:
       - "3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/').then(r=>{if(!r.ok)throw 1}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
 networks:
   proxy-net:

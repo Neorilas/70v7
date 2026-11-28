@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   description:
     "Hasta 70 veces 7. Ropa con mensaje católico y estética friki. Camisetas únicas que mezclan fe y cultura pop.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"),
-  ...(process.env.NEXT_PUBLIC_SITE_URL?.includes("prueba") && {
+  ...(!process.env.NEXT_PUBLIC_SITE_URL?.includes("70v7.es") && {
     robots: { index: false, follow: false },
   }),
 }
