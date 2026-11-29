@@ -52,6 +52,14 @@
 | `api/cart/validate/route.ts` | POST | Valida stock de un array de `{variantId, quantity}`. Zod schema. Devuelve `{valid, items[]}` |
 | `api/checkout/intent/route.ts` | POST | Crea PaymentIntent. Valida stock, CP (solo Península/Baleares, excluye Canarias 35/38), calcula envío con settings de BD. Crea Order pending + items |
 | `api/webhooks/stripe/route.ts` | POST | Webhook `payment_intent.succeeded`. Verifica firma. En transacción: descuenta stock + marca paid. Envía email de confirmación |
+| `api/feed/products/route.ts` | GET | Feed XML (RSS 2.0 + namespace `g:`) para Google Merchant Center. Productos activos con imagen. Campos: id, title, description, link, image, availability, price/sale_price, brand, condition, product_type, google_product_category, shipping, item_group_id. Cache 1h |
+| `api/feed/products.json/route.ts` | GET | Versión JSON del feed de productos para debugging. Misma lógica que el XML. Reutiliza `getFeedProducts` y `getShippingSettings` del feed XML |
+
+### Notas del feed de productos
+- `comparePrice > price` → `comparePrice` se muestra como `g:price` y el `price` real como `g:sale_price` (convención Google)
+- Envío: lee `shipping_price` y `free_shipping_threshold` de `StoreSetting`. Gratis si `price >= threshold`
+- Las descripciones se limpian de HTML y se truncan a 5000 chars
+- Las URLs de imagen relativas se resuelven contra `NEXT_PUBLIC_SITE_URL`
 
 ### Trampa importante en checkout/intent
 El pedido se crea como `pending` ANTES del pago. Si el pago falla, queda un pedido huérfano. El webhook es el que marca `paid` y descuenta stock (correcto según spec).
