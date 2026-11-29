@@ -37,6 +37,7 @@
 | `lib/cart.ts` | Zustand store (`useCart`). Persist en localStorage con key `70v7-cart`. Items: `CartItem[]`. Acciones: add/remove/update/clear/toggle |
 | `lib/related-products.ts` | `getRelatedProducts(productId, collectionId)`: 4 productos de la misma colección (excluyendo actual), rellena con aleatorios si faltan |
 | `lib/wishlist.ts` | Zustand store (`useWishlist`). Persist en localStorage con key `70v7-wishlist`. Items: `WishlistItem[]` (productId, slug, name, price, imageUrl). Acciones: add/remove/toggle/isInWishlist/clear |
+| `lib/toast.ts` | Zustand store de toasts efímeros (sin persist). `addToast` genera id y programa auto-remove a 3s. Helper `showCartToast` para notificación de "añadido al carrito" |
 | `lib/utils.ts` | `cn()` (clsx + twMerge), `formatPrice()` (Intl EUR), `generateOrderNumber()` (70V7-AAMM-RANDOM), `slugify()` |
 
 ---
@@ -114,7 +115,7 @@ El pedido se crea como `pending` ANTES del pago. Si el pago falla, queda un pedi
 | Tallajes | `tallajes/page.tsx` | Tabla estática de tallas | Pendiente de verificar contenido |
 
 ### Layout tienda (`(store)/layout.tsx`)
-Header + CartDrawer + main + Footer
+Header + CartDrawer + ToastContainer + main + Footer
 
 ---
 
@@ -203,6 +204,7 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 | `Input.tsx` | Input con label, error state |
 | `Modal.tsx` | Modal overlay con animación |
 | `Badge.tsx` | Badge: variants "new", "sale", "soldout" |
+| `Toast.tsx` | Sistema de toasts: `ToastItem` (slide-in + fade, auto-dismiss 3s, variantes success/error/info con miniatura) y `ToastContainer` (fijo arriba derecha, z-60, centrado en mobile) |
 | `Skeleton.tsx` | Loading skeleton animado |
 
 ---
@@ -238,6 +240,7 @@ Paleta marfil/oliva: fondo `#F7F4EF`, acento `#5C6B4F`, texto `#2A2A28`. Consist
 | `lib-utils.test.ts` | `cn`, `formatPrice`, `generateOrderNumber`, `slugify` (16 tests) |
 | `lib-cart.test.ts` | Zustand cart store: add/remove/update/clear/toggle/totals (15 tests) |
 | `lib-wishlist.test.ts` | Zustand wishlist store: add/remove/toggle/isInWishlist/clear/totalItems (12 tests) |
+| `lib-toast.test.ts` | Toast store: add/remove, auto-remove 3s, múltiples timers, showCartToast helper (9 tests) |
 | `api-products.test.ts` | GET /api/products (paginación, filtros), GET /api/products/[slug] (7 tests) |
 | `api-collections.test.ts` | GET /api/collections (1 test) |
 | `api-cart-validate.test.ts` | POST /api/cart/validate: stock, inactivo, agotado, inválido (6 tests) |
