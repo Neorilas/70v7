@@ -46,7 +46,7 @@ export default async function CollectionPage({ params }: Props) {
     where: { active: true, collectionId: collection.id },
     include: {
       images: { where: { isMain: true }, take: 1 },
-      variants: { where: { active: true }, select: { stock: true } },
+      variants: { where: { active: true }, select: { id: true, size: true, color: true, colorHex: true, stock: true } },
       collection: { select: { name: true, slug: true } },
     },
     orderBy: { sortOrder: "asc" },
@@ -61,6 +61,8 @@ export default async function CollectionPage({ params }: Props) {
     mainImage: p.images[0]?.url || null,
     totalStock: p.variants.reduce((sum, v) => sum + v.stock, 0),
     collection: p.collection,
+    productId: p.id,
+    variants: p.variants.map((v) => ({ id: v.id, size: v.size, color: v.color, colorHex: v.colorHex, stock: v.stock })),
   }))
 
   const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"

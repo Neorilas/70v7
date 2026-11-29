@@ -169,7 +169,7 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 | `Header.tsx` | Barra "envío gratis 60€", nav desktop/mobile hamburger, logo centrado, iconos cuenta y carrito con badge |
 | `Footer.tsx` | 3 columnas: marca, links tienda, info. Copyright + "Mateo 18:22" |
 | `HeroSlider.tsx` | Slider automático (6s), flechas, dots, imagen de fondo con gradient. Fallback `.hero-gradient` + círculos decorativos dorados si no hay imageUrl. CTA "Explorar tienda" cuando no hay ctaUrl |
-| `ProductCard.tsx` | Imagen cuadrada, badges (Agotado/Oferta), hover: zoom 110%, borde dorado, overlay gradiente, etiqueta "Ver producto", precio dorado/tachado |
+| `ProductCard.tsx` | Imagen cuadrada, badges (Agotado/Oferta), hover: zoom 110%, borde dorado, overlay gradiente, **botón quick-add al carrito** (hover/tap). Si una sola variante con stock → añade directo; si varias tallas → mini-selector inline. Usa `useCart` (addItem + openCart). Props: `variants` (ProductVariant[]) y `productId` opcionales. Sin variantes cae a "Ver producto" como antes |
 | `ProductGallery.tsx` | Imagen principal + thumbnails + modal zoom fullscreen |
 | `VariantSelector.tsx` | Botones talla + círculos color. Cruza size×color para encontrar variante |
 | `CollectionBanner.tsx` | Hero banner con imagen, gradiente y título |
