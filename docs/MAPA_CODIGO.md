@@ -15,7 +15,8 @@
 | `app/not-found.tsx` | Página 404 personalizada en español con links a inicio y tienda | `robots: noindex` |
 | `app/error.tsx` | Página de error con botón reintentar (client component) | — |
 | `app/global-error.tsx` | Error boundary global con estilos inline (sin depender de CSS) | — |
-| `components/seo/JsonLd.tsx` | Componentes SEO: `JsonLd` (inyección genérica), `organizationJsonLd`, `websiteJsonLd` (con SearchAction), `productJsonLd` (Product+Offer+shipping), `breadcrumbJsonLd`, `collectionJsonLd` (CollectionPage+ItemList) | El `BASE` viene de `NEXT_PUBLIC_SITE_URL`. Las imágenes se resuelven a URL absoluta |
+| `components/seo/JsonLd.tsx` | Componentes SEO: `JsonLd` (inyección genérica), `organizationJsonLd` (con `sameAs` dinámico desde env), `websiteJsonLd` (con SearchAction), `productJsonLd` (Product+Offer+shipping), `breadcrumbJsonLd`, `collectionJsonLd` (CollectionPage+ItemList) | El `BASE` viene de `NEXT_PUBLIC_SITE_URL`. Las imágenes se resuelven a URL absoluta. `sameAs` lee `NEXT_PUBLIC_INSTAGRAM_URL`, `NEXT_PUBLIC_TIKTOK_URL`, `NEXT_PUBLIC_YOUTUBE_URL` y filtra vacíos |
+| `components/analytics/GoogleAnalytics.tsx` | Client component: inyecta gtag.js con `next/script` (strategy `afterInteractive`). Si no hay `NEXT_PUBLIC_GA_MEASUREMENT_ID`, no renderiza nada | Se incluye en `app/layout.tsx` dentro del `<body>` |
 | `public/manifest.json` | Web App Manifest: nombre, theme_color oliva, background_color marfil, icono logo.png | — |
 | `app/globals.css` | Variables de color (`--color-gold`, `--color-bg`, etc.), `@theme inline` para Tailwind v4, animaciones (shimmer, float, fade-in-up), gradientes hero y colecciones, scrollbar custom | Tailwind v4 usa `@theme inline` en vez del `theme.extend` del config. Las clases `.hero-gradient` y `.collection-gradient-N` se usan cuando no hay imagen. **Paleta Marfil y oliva**: fondo claro `#F7F4EF`, acento oliva `#5C6B4F`, texto `#2A2A28`. Los nombres de variables (`gold`, `cream`) son legacy del tema oscuro anterior pero los valores son los de la paleta clara. `--color-crimson` es `#B84233` |
 | `public/images/logo.png` | Logo oficial 70V7 (negro sobre fondo blanco). Se usa en Header y Footer con `next/image` | El logo es negro; en fondos oscuros necesitaría `filter: invert(1)` |
@@ -115,7 +116,7 @@ El pedido se crea como `pending` ANTES del pago. Si el pago falla, queda un pedi
 | Tallajes | `tallajes/page.tsx` | Tabla estática de tallas | Pendiente de verificar contenido |
 
 ### Layout tienda (`(store)/layout.tsx`)
-Header + CartDrawer + ToastContainer + main + Footer
+Header + CartDrawer + ToastContainer + main + Footer + EmailCapture
 
 ---
 
@@ -181,6 +182,7 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 | `CartDrawer.tsx` | Slide-over (fullscreen en mobile, 420px en desktop). Barra progreso envío gratis, items con +/−, subtotal, CTA checkout |
 | `CheckoutForm.tsx` | Paso 1: datos envío → valida stock → crea PaymentIntent. Paso 2: Stripe Elements. Resumen lateral sticky |
 | `SizeGuide.tsx` | Modal con tabla tallas S-2XL (pecho, largo, hombro) |
+| `EmailCapture.tsx` | Pop-up de captación de email: 10% descuento primer pedido. Aparece 5s tras primera visita. Dismiss persistente en `localStorage` (`70v7-email-popup-dismissed`). Emails guardados en `70v7-captured-emails`. Responsive: modal centrado desktop, bottom sheet mobile. Paleta marfil/oliva |
 | `AccountNav.tsx` | Nav lateral cuenta: "Mis pedidos", "Mi perfil", "Cerrar sesión" |
 
 ---
@@ -255,6 +257,8 @@ Paleta marfil/oliva: fondo `#F7F4EF`, acento `#5C6B4F`, texto `#2A2A28`. Consist
 | `search-input.test.ts` | Exports de SearchInput y TiendaSearch (2 tests) |
 | `lib-related-products.test.ts` | `getRelatedProducts`: misma colección, relleno aleatorio, sin colección, vacío (4 tests) |
 | `middleware.test.ts` | Middleware auth: admin, customer, redirect, matcher (6 tests) |
+| `google-analytics.test.ts` | GoogleAnalytics: export, null sin env, elementos con env (3 tests) |
+| `email-capture.test.ts` | EmailCapture: export, localStorage emails, dismiss persistente (4 tests) |
 
 **Config**: `vitest.config.ts` — Vitest 5 + happy-dom + v8 coverage. Umbrales: lines 90%, functions 90%, branches 85%, statements 90%. Los archivos de config puro (db.ts, stripe.ts, resend.ts, auth.ts) están excluidos de cobertura por ser wrappers mockeados.
 

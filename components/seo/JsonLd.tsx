@@ -21,7 +21,11 @@ export function organizationJsonLd() {
     url: BASE,
     logo: `${BASE}/images/logo.png`,
     description: "Ropa católica con estética friki. Camisetas únicas que mezclan fe y cultura pop.",
-    sameAs: [],
+    sameAs: [
+      process.env.NEXT_PUBLIC_INSTAGRAM_URL,
+      process.env.NEXT_PUBLIC_TIKTOK_URL,
+      process.env.NEXT_PUBLIC_YOUTUBE_URL,
+    ].filter(Boolean),
   }
 }
 
