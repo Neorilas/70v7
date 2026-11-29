@@ -5,7 +5,7 @@ export function Footer() {
   return (
     <footer className="border-t border-border bg-surface mt-auto">
       <div className="max-w-7xl mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
           {/* Brand */}
           <div>
             <Image
@@ -40,17 +40,40 @@ export function Footer() {
           <div>
             <h3 className="font-cinzel text-xs tracking-widest uppercase text-cream mb-4">Info</h3>
             <nav className="flex flex-col gap-2">
+              <Link href="/sobre-nosotros" className="text-sm text-muted hover:text-gold transition-colors">
+                Sobre nosotros
+              </Link>
+              <Link href="/envios" className="text-sm text-muted hover:text-gold transition-colors">
+                Envíos
+              </Link>
+              <Link href="/devoluciones" className="text-sm text-muted hover:text-gold transition-colors">
+                Devoluciones
+              </Link>
+              <Link href="/preguntas-frecuentes" className="text-sm text-muted hover:text-gold transition-colors">
+                FAQ
+              </Link>
+              <Link href="/contacto" className="text-sm text-muted hover:text-gold transition-colors">
+                Contacto
+              </Link>
               <Link href="/cuenta" className="text-sm text-muted hover:text-gold transition-colors">
                 Mi cuenta
               </Link>
-              <a
-                href="https://wa.me/34600000000"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-muted hover:text-gold transition-colors"
-              >
-                WhatsApp
-              </a>
+            </nav>
+          </div>
+
+          {/* Legal */}
+          <div>
+            <h3 className="font-cinzel text-xs tracking-widest uppercase text-cream mb-4">Legal</h3>
+            <nav className="flex flex-col gap-2">
+              <Link href="/aviso-legal" className="text-sm text-muted hover:text-gold transition-colors">
+                Aviso legal
+              </Link>
+              <Link href="/privacidad" className="text-sm text-muted hover:text-gold transition-colors">
+                Privacidad
+              </Link>
+              <Link href="/cookies" className="text-sm text-muted hover:text-gold transition-colors">
+                Cookies
+              </Link>
             </nav>
           </div>
         </div>

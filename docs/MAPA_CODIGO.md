@@ -113,9 +113,17 @@ El pedido se crea como `pending` ANTES del pago. Si el pago falla, queda un pedi
 | Checkout | `checkout/page.tsx` | CheckoutForm (2 pasos: envío + Stripe Elements) | Client |
 | Confirmación | `checkout/confirmacion/page.tsx` | — | Pendiente de verificar contenido |
 | Tallajes | `tallajes/page.tsx` | Tabla estática de tallas | Pendiente de verificar contenido |
+| Sobre nosotros | `sobre-nosotros/page.tsx` | Historia de la marca, misión, origen del nombre 70v7. `generateMetadata` con canonical | Server |
+| Envíos | `envios/page.tsx` | Zonas, coste (lee `shipping_price`/`free_shipping_threshold` de BD), plazos | Server (lee StoreSetting) |
+| Devoluciones | `devoluciones/page.tsx` | Derecho desistimiento 14 días, proceso paso a paso, productos defectuosos | Server |
+| Contacto | `contacto/page.tsx` + `ContactForm.tsx` | Formulario (mailto), WhatsApp (lee `whatsapp_number` de BD), email. **JSON-LD Organization+ContactPoint** | Server (page) + Client (ContactForm) |
+| Preguntas frecuentes | `preguntas-frecuentes/page.tsx` | 13 FAQs en `<details>`. **JSON-LD FAQPage** para rich snippets | Server |
+| Aviso legal | `aviso-legal/page.tsx` | LSSI, datos responsable. `noindex, follow` | Server |
+| Privacidad | `privacidad/page.tsx` | Política RGPD/LOPDGDD. `noindex, follow` | Server |
+| Cookies | `cookies/page.tsx` | Política de cookies con tabla detallada. `noindex, follow` | Server |
 
 ### Layout tienda (`(store)/layout.tsx`)
-Header + CartDrawer + ToastContainer + main + Footer
+Header + CartDrawer + ToastContainer + main + Footer + CookieBanner
 
 ---
 
@@ -172,7 +180,8 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 |---|---|
 | `Header.tsx` | Barra "envío gratis 60€", nav desktop/mobile hamburger, logo centrado, iconos búsqueda (lupa expandible), cuenta, favoritos (corazón con badge) y carrito con badge |
 | `SearchInput.tsx` | Input de búsqueda reutilizable (client component). Navega a `/tienda?search=término`. Usa `useSearchParams` para reflejar búsqueda activa. Icono lupa, botón limpiar |
-| `Footer.tsx` | 3 columnas: marca, links tienda, info. Copyright + "Mateo 18:22" |
+| `Footer.tsx` | 4 columnas: marca, links tienda, info (sobre nosotros, envíos, devoluciones, FAQ, contacto, cuenta), legal (aviso legal, privacidad, cookies). Copyright + "Mateo 18:22" |
+| `CookieBanner.tsx` | Banner fijo inferior de consentimiento de cookies. Guarda preferencia en localStorage (`70v7-cookie-consent`). Se muestra solo la primera visita |
 | `HeroSlider.tsx` | Slider automático (6s), flechas, dots, imagen de fondo con gradient. Fallback `.hero-gradient` + círculos decorativos dorados si no hay imageUrl. CTA "Explorar tienda" cuando no hay ctaUrl |
 | `ProductCard.tsx` | Imagen cuadrada, badges (Agotado/Oferta), hover: zoom 110%, borde dorado, overlay gradiente, **botón quick-add al carrito** (hover/tap: una variante → añade directo; varias tallas → mini-selector inline), **botón corazón wishlist** (esquina superior derecha, visible en mobile, hover en desktop). Requiere `productId` y `variants` opcionales |
 | `ProductGallery.tsx` | Imagen principal + thumbnails + modal zoom fullscreen |
@@ -252,6 +261,7 @@ Paleta marfil/oliva: fondo `#F7F4EF`, acento `#5C6B4F`, texto `#2A2A28`. Consist
 | `api-admin-misc.test.ts` | Heroes CRUD+reorder, collections CRUD+protección, settings, upload (21 tests) |
 | `api-auth.test.ts` | Register, forgot-password, reset-password (10 tests) |
 | `api-account.test.ts` | Account orders list/detail, profile GET/PUT, cambio contraseña, direcciones (12 tests) |
+| `pages-info-legal.test.ts` | Exports y metadata de 8 páginas info/legales + CookieBanner + ContactForm (10 tests) |
 | `search-input.test.ts` | Exports de SearchInput y TiendaSearch (2 tests) |
 | `lib-related-products.test.ts` | `getRelatedProducts`: misma colección, relleno aleatorio, sin colección, vacío (4 tests) |
 | `middleware.test.ts` | Middleware auth: admin, customer, redirect, matcher (6 tests) |

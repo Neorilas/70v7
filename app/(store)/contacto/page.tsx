@@ -1,0 +1,113 @@
+export const dynamic = "force-dynamic"
+
+import type { Metadata } from "next"
+import { prisma } from "@/lib/db"
+import { JsonLd, organizationJsonLd } from "@/components/seo/JsonLd"
+import { ContactForm } from "./ContactForm"
+
+const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"
+
+export const metadata: Metadata = {
+  title: "Contacto",
+  description:
+    "Contacta con 70v7: formulario, WhatsApp o email. Estamos encantados de ayudarte con tu pedido o cualquier duda.",
+  alternates: { canonical: `${BASE}/contacto` },
+  openGraph: {
+    title: "Contacto | 70v7",
+    description: "Escríbenos por formulario, WhatsApp o email.",
+    url: `${BASE}/contacto`,
+  },
+}
+
+async function getContactSettings() {
+  const settings = await prisma.storeSetting.findMany({
+    where: { keyName: { in: ["whatsapp_number"] } },
+  })
+  const map = Object.fromEntries(settings.map((s) => [s.keyName, s.value]))
+  return {
+    whatsapp: map.whatsapp_number || "34600000000",
+  }
+}
+
+function contactPointJsonLd(whatsapp: string) {
+  return {
+    ...organizationJsonLd(),
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      telephone: `+${whatsapp}`,
+      availableLanguage: "Spanish",
+    },
+  }
+}
+
+export default async function ContactoPage() {
+  const { whatsapp } = await getContactSettings()
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 py-12">
+      <JsonLd data={contactPointJsonLd(whatsapp)} />
+
+      <h1 className="font-cinzel text-2xl md:text-3xl tracking-widest uppercase text-cream mb-8">
+        Contacto
+      </h1>
+
+      <div className="grid md:grid-cols-2 gap-8">
+        <div>
+          <h2 className="font-cinzel text-lg tracking-widest uppercase text-cream mb-4">
+            Escríbenos
+          </h2>
+          <ContactForm />
+        </div>
+
+        <div className="space-y-6">
+          <div>
+            <h2 className="font-cinzel text-lg tracking-widest uppercase text-cream mb-4">
+              Otras formas de contacto
+            </h2>
+
+            <div className="space-y-4">
+              <a
+                href={`https://wa.me/${whatsapp}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 bg-surface border border-border p-4 hover:border-gold/50 transition-colors"
+              >
+                <span className="text-2xl" role="img" aria-label="WhatsApp">
+                  💬
+                </span>
+                <div>
+                  <p className="text-sm font-bold text-cream">WhatsApp</p>
+                  <p className="text-xs text-muted">Respuesta rápida</p>
+                </div>
+              </a>
+
+              <a
+                href="mailto:info@70v7.es"
+                className="flex items-center gap-3 bg-surface border border-border p-4 hover:border-gold/50 transition-colors"
+              >
+                <span className="text-2xl" role="img" aria-label="Email">
+                  ✉️
+                </span>
+                <div>
+                  <p className="text-sm font-bold text-cream">Email</p>
+                  <p className="text-xs text-muted">info@70v7.es</p>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <div className="bg-surface border border-border p-6">
+            <h3 className="font-cinzel text-sm tracking-widest uppercase text-cream mb-2">
+              Horario de atención
+            </h3>
+            <p className="text-sm text-cream/70">
+              Lunes a viernes de 10:00 a 18:00.<br />
+              Respondemos lo antes posible, normalmente en menos de 24 horas.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

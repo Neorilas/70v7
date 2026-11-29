@@ -23,6 +23,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: BASE, lastModified: new Date(), changeFrequency: "daily", priority: 1 },
     { url: `${BASE}/tienda`, lastModified: new Date(), changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE}/colecciones`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
+    { url: `${BASE}/sobre-nosotros`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${BASE}/envios`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${BASE}/devoluciones`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${BASE}/contacto`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${BASE}/preguntas-frecuentes`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/tallajes`, changeFrequency: "monthly", priority: 0.3 },
   ]
 
