@@ -227,7 +227,8 @@ Paleta marfil/oliva: fondo `#F7F4EF`, acento `#5C6B4F`, texto `#2A2A28`. Consist
 | Script | Qué hace |
 |---|---|
 | `download-woo-images.js` | Descarga imágenes del WooCommerce actual |
-| `migrate-woo-data.js` | Migra CSV de WooCommerce a PostgreSQL |
+| `migrate-woo-data.js` | Migra CSV de WooCommerce a PostgreSQL. **Bug conocido**: `buildImageIndex()` usa Map plano `filename→path` que sobreescribe cuando varios productos comparten nombre de archivo |
+| `fix-images-collections.js` | Corrige en BD: thumbnails de colecciones Día de la Madre y Camisetas, y asigna colección a Exclusiva Altar de Acero. Ejecutar una sola vez |
 
 ---
 
