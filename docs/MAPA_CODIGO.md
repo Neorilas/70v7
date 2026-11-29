@@ -123,7 +123,7 @@ Header + CartDrawer + ToastContainer + main + Footer
 
 | Página | Fichero | Notas |
 |---|---|---|
-| Login | `login/page.tsx` | Suspense boundary, `signIn("credentials")`, redirect a callbackUrl. Validación cliente: email obligatorio/formato, contraseña obligatoria/min 6 chars. Error general "Email o contraseña incorrectos" tras fallo de auth |
+| Login | `login/page.tsx` | Suspense boundary, `signIn("credentials")`, tras login obtiene sesión con `getSession()` y si `role=admin` redirige a `/admin`, si no a `callbackUrl` (default `/cuenta`). Validación cliente: email obligatorio/formato, contraseña obligatoria/min 6 chars |
 | Registro | `registro/page.tsx` | Formulario → POST `/api/auth/register` → redirect login |
 | Recuperar password | `recuperar/page.tsx` | Formulario email → POST `/api/auth/forgot-password` |
 | Reset password | `recuperar/reset/page.tsx` | Token de URL → POST `/api/auth/reset-password` |

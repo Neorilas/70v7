@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, Suspense } from "react"
-import { signIn } from "next-auth/react"
+import { signIn, getSession } from "next-auth/react"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { Input } from "@/components/ui/Input"
@@ -69,7 +69,12 @@ function LoginForm() {
       return
     }
 
-    router.push(callbackUrl)
+    const session = await getSession()
+    if (session?.user?.role === "admin") {
+      router.push("/admin")
+    } else {
+      router.push(callbackUrl)
+    }
     router.refresh()
   }
 
