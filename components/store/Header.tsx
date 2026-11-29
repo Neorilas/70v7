@@ -5,6 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { useCart } from "@/lib/cart"
 import { SearchInput } from "./SearchInput"
+import { useWishlist } from "@/lib/wishlist"
 
 const NAV_LINKS = [
   { href: "/tienda", label: "Tienda" },
@@ -17,6 +18,7 @@ export function Header() {
   const [searchOpen, setSearchOpen] = useState(false)
   const totalItems = useCart((s) => s.totalItems)
   const openCart = useCart((s) => s.openCart)
+  const wishlistTotal = useWishlist((s) => s.totalItems)
 
   return (
     <>
@@ -86,6 +88,20 @@ export function Header() {
                 <circle cx="12" cy="8" r="4" />
                 <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
               </svg>
+            </Link>
+            <Link
+              href="/favoritos"
+              className="relative text-cream/80 hover:text-gold transition-colors"
+              aria-label="Favoritos"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              </svg>
+              {wishlistTotal() > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-crimson text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
+                  {wishlistTotal()}
+                </span>
+              )}
             </Link>
             <button
               onClick={openCart}

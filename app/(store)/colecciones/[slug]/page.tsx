@@ -54,6 +54,7 @@ export default async function CollectionPage({ params }: Props) {
 
   const mapped = products.map((p) => ({
     id: p.id,
+    productId: p.id,
     slug: p.slug,
     name: p.name,
     price: Number(p.price),
