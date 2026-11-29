@@ -35,6 +35,7 @@
 | `lib/stripe.ts` | Cliente Stripe con placeholder key si no hay env |
 | `lib/resend.ts` | Cliente Resend + `FROM_EMAIL` |
 | `lib/cart.ts` | Zustand store (`useCart`). Persist en localStorage con key `70v7-cart`. Items: `CartItem[]`. Acciones: add/remove/update/clear/toggle |
+| `lib/related-products.ts` | `getRelatedProducts(productId, collectionId)`: 4 productos de la misma colección (excluyendo actual), rellena con aleatorios si faltan |
 | `lib/utils.ts` | `cn()` (clsx + twMerge), `formatPrice()` (Intl EUR), `generateOrderNumber()` (70V7-AAMM-RANDOM), `slugify()` |
 
 ---
@@ -103,7 +104,7 @@ El pedido se crea como `pending` ANTES del pago. Si el pago falla, queda un pedi
 |---|---|---|---|
 | Home | `page.tsx` | HeroSlider, ProductCard, sección valores de marca, **JSON-LD Organization + WebSite (con SearchAction)** | Server (fetch directo Prisma). Destacados: 4 productos al azar de la colección 70v7 (`collection.slug = "70v7"`, se barajan en JS). Hero fallback con gradiente y CTA si no hay heroes en BD. Colecciones usan `collection-gradient-N` si no tienen imageUrl |
 | Tienda (catálogo) | `tienda/page.tsx` + `tienda/TiendaSearch.tsx` | ProductCard + **barra de búsqueda** (SearchInput en Suspense) + filtros colección + paginación + resultados vacíos mejorados con mensaje y CTA. **generateMetadata dinámico**: canonical `/tienda`, `noindex` en URLs con filtros (`?collection=`, `?search=`) | Server (page) + Client (TiendaSearch) |
-| Producto | `tienda/[slug]/page.tsx` + `ProductDetail.tsx` | ProductGallery, VariantSelector, SizeGuide, Button, Badge. **JSON-LD Product+Offer+BreadcrumbList**, breadcrumbs visibles, OG completo con imagen, Twitter Card summary_large_image. Metadatos usan `seoTitle`/`seoDescription` → `shortDesc` → genérico. Descripción larga en `<article>` con párrafos `<p>` | Server (data) + Client (interacción) |
+| Producto | `tienda/[slug]/page.tsx` + `ProductDetail.tsx` | ProductGallery, VariantSelector, SizeGuide, Button, Badge, **ProductCard (relacionados)**. **JSON-LD Product+Offer+BreadcrumbList**, breadcrumbs visibles, OG completo con imagen, Twitter Card summary_large_image. Metadatos usan `seoTitle`/`seoDescription` → `shortDesc` → genérico. Descripción larga en `<article>` con párrafos `<p>`. Sección "También te puede gustar": 4 productos de la misma colección, rellena con aleatorios si faltan (vía `lib/related-products.ts`) | Server (data) + Client (interacción) |
 | Colecciones listado | `colecciones/page.tsx` | Cards con imagen y conteo | Server |
 | Colección detalle | `colecciones/[slug]/page.tsx` | CollectionBanner, ProductCard. **JSON-LD CollectionPage+ItemList+BreadcrumbList**, OG con canonical | Server |
 | Checkout | `checkout/page.tsx` | CheckoutForm (2 pasos: envío + Stripe Elements) | Client |
@@ -245,9 +246,10 @@ Paleta marfil/oliva: fondo `#F7F4EF`, acento `#5C6B4F`, texto `#2A2A28`. Consist
 | `api-auth.test.ts` | Register, forgot-password, reset-password (10 tests) |
 | `api-account.test.ts` | Account orders list/detail, profile GET/PUT, cambio contraseña, direcciones (12 tests) |
 | `search-input.test.ts` | Exports de SearchInput y TiendaSearch (2 tests) |
+| `lib-related-products.test.ts` | `getRelatedProducts`: misma colección, relleno aleatorio, sin colección, vacío (4 tests) |
 | `middleware.test.ts` | Middleware auth: admin, customer, redirect, matcher (6 tests) |
 
-**Config**: `vitest.config.ts` — Vitest 5 + happy-dom + v8 coverage. 143 tests. Umbrales: lines 90%, functions 90%, branches 85%, statements 90%. Los archivos de config puro (db.ts, stripe.ts, resend.ts, auth.ts) están excluidos de cobertura por ser wrappers mockeados.
+**Config**: `vitest.config.ts` — Vitest 5 + happy-dom + v8 coverage. Umbrales: lines 90%, functions 90%, branches 85%, statements 90%. Los archivos de config puro (db.ts, stripe.ts, resend.ts, auth.ts) están excluidos de cobertura por ser wrappers mockeados.
 
 ---
 

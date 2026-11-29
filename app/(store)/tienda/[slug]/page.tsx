@@ -5,6 +5,8 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { ProductGallery } from "@/components/store/ProductGallery"
 import { ProductDetail } from "./ProductDetail"
+import { ProductCard } from "@/components/store/ProductCard"
+import { getRelatedProducts } from "@/lib/related-products"
 import { JsonLd, productJsonLd, breadcrumbJsonLd } from "@/components/seo/JsonLd"
 
 interface Props {
@@ -56,6 +58,8 @@ export default async function ProductPage({ params }: Props) {
   })
 
   if (!product) notFound()
+
+  const relatedProducts = await getRelatedProducts(product.id, product.collectionId)
 
   const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"
   const totalStock = product.variants.reduce((sum, v) => sum + v.stock, 0)
@@ -151,6 +155,32 @@ export default async function ProductPage({ params }: Props) {
             ))}
           </div>
         </article>
+      )}
+
+      {/* Productos relacionados */}
+      {relatedProducts.length > 0 && (
+        <section className="mt-16 border-t border-border pt-12">
+          <h2 className="font-cinzel text-2xl tracking-widest uppercase text-center mb-2">
+            También te puede gustar
+          </h2>
+          <div className="flex justify-center mb-8">
+            <span className="block w-12 h-px bg-gold" />
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+            {relatedProducts.map((rp) => (
+              <ProductCard
+                key={rp.id}
+                slug={rp.slug}
+                name={rp.name}
+                price={Number(rp.price)}
+                comparePrice={rp.comparePrice ? Number(rp.comparePrice) : null}
+                mainImage={rp.images[0]?.url ?? null}
+                totalStock={rp.variants.reduce((s, v) => s + v.stock, 0)}
+                collection={rp.collection}
+              />
+            ))}
+          </div>
+        </section>
       )}
     </div>
   )
