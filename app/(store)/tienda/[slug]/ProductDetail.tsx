@@ -7,6 +7,7 @@ import { SizeGuide } from "@/components/store/SizeGuide"
 import { Button } from "@/components/ui/Button"
 import { Badge } from "@/components/ui/Badge"
 import { useCart } from "@/lib/cart"
+import { showCartToast } from "@/lib/toast"
 import { formatPrice } from "@/lib/utils"
 
 interface Variant {
@@ -38,7 +39,6 @@ export function ProductDetail({ product }: Props) {
     product.variants[0] || null
   )
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false)
-  const [added, setAdded] = useState(false)
   const addItem = useCart((s) => s.addItem)
 
   const totalStock = product.variants.reduce((sum, v) => sum + v.stock, 0)
@@ -59,8 +59,11 @@ export function ProductDetail({ product }: Props) {
       price: product.price,
     })
 
-    setAdded(true)
-    setTimeout(() => setAdded(false), 2000)
+    showCartToast({
+      productName: product.name,
+      size: selectedVariant.size,
+      imageUrl: product.images[0]?.url || "",
+    })
   }
 
   return (
@@ -138,13 +141,11 @@ export function ProductDetail({ product }: Props) {
         onClick={handleAddToCart}
         disabled={soldOut || selectedSoldOut || !selectedVariant}
       >
-        {added
-          ? "Agregado al carrito"
-          : soldOut
-            ? "Agotado"
-            : selectedSoldOut
-              ? "Talla agotada"
-              : "Agregar al carrito"
+        {soldOut
+          ? "Agotado"
+          : selectedSoldOut
+            ? "Talla agotada"
+            : "Agregar al carrito"
         }
       </Button>
 
