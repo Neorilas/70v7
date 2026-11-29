@@ -33,6 +33,9 @@ export function Footer() {
               <Link href="/tallajes" className="text-sm text-muted hover:text-gold transition-colors">
                 Guía de tallas
               </Link>
+              <Link href="/blog" className="text-sm text-muted hover:text-gold transition-colors">
+                Blog
+              </Link>
             </nav>
           </div>
 

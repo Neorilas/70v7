@@ -104,6 +104,37 @@ export function breadcrumbJsonLd(items: BreadcrumbItem[]) {
   }
 }
 
+interface BlogArticleJsonLdProps {
+  title: string
+  slug: string
+  excerpt: string | null
+  coverImage: string | null
+  publishedAt: string
+  updatedAt: string
+}
+
+export function blogArticleJsonLd(p: BlogArticleJsonLdProps) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: p.title,
+    description: p.excerpt || `${p.title} — Blog 70v7`,
+    url: `${BASE}/blog/${p.slug}`,
+    image: p.coverImage
+      ? (p.coverImage.startsWith("http") ? p.coverImage : `${BASE}${p.coverImage}`)
+      : undefined,
+    datePublished: p.publishedAt,
+    dateModified: p.updatedAt,
+    author: { "@type": "Organization", name: "70v7", url: BASE },
+    publisher: {
+      "@type": "Organization",
+      name: "70v7",
+      logo: { "@type": "ImageObject", url: `${BASE}/images/logo.png` },
+    },
+    mainEntityOfPage: { "@type": "WebPage", "@id": `${BASE}/blog/${p.slug}` },
+  }
+}
+
 interface CollectionJsonLdProps {
   name: string
   description: string | null

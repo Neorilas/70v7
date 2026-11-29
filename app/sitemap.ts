@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic"
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, collections] = await Promise.all([
+  const [products, collections, blogPosts] = await Promise.all([
     prisma.product.findMany({
       where: { active: true },
       select: { slug: true, updatedAt: true },
@@ -16,6 +16,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       where: { active: true },
       select: { slug: true, updatedAt: true },
       orderBy: { updatedAt: "desc" },
+    }),
+    prisma.blogPost.findMany({
+      where: { published: true },
+      select: { slug: true, updatedAt: true },
+      orderBy: { publishedAt: "desc" },
     }),
   ])
 
@@ -29,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/contacto`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${BASE}/preguntas-frecuentes`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/tallajes`, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${BASE}/blog`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
   ]
 
   const productPages: MetadataRoute.Sitemap = products.map((p) => ({
@@ -45,5 +51,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }))
 
-  return [...staticPages, ...productPages, ...collectionPages]
+  const blogPages: MetadataRoute.Sitemap = blogPosts.map((bp) => ({
+    url: `${BASE}/blog/${bp.slug}`,
+    lastModified: bp.updatedAt,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }))
+
+  return [...staticPages, ...productPages, ...collectionPages, ...blogPages]
 }

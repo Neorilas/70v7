@@ -12,6 +12,7 @@ vi.mock("@/lib/db", () => ({
     hero: { findMany: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     storeSetting: { findMany: vi.fn(), upsert: vi.fn() },
     passwordResetToken: { findUnique: vi.fn(), create: vi.fn(), delete: vi.fn(), deleteMany: vi.fn() },
+    blogPost: { findMany: vi.fn(), findUnique: vi.fn(), count: vi.fn(), create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     $transaction: vi.fn((arg) => {
       if (typeof arg === "function") return arg({
         product: { update: vi.fn() },
