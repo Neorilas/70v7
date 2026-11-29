@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic"
 
 import { prisma } from "@/lib/db"
 import { ProductCard } from "@/components/store/ProductCard"
+import { TiendaSearch } from "./TiendaSearch"
 import Link from "next/link"
 import type { Metadata } from "next"
 
@@ -96,6 +97,11 @@ export default async function TiendaPage({ searchParams }: Props) {
         </p>
       </div>
 
+      {/* Search bar */}
+      <div className="mb-6">
+        <TiendaSearch />
+      </div>
+
       {/* Filters */}
       <div className="flex flex-wrap gap-2 mb-8">
         <Link
@@ -132,7 +138,24 @@ export default async function TiendaPage({ searchParams }: Props) {
         </div>
       ) : (
         <div className="text-center py-20">
-          <p className="text-muted text-lg">No se encontraron productos</p>
+          {search ? (
+            <>
+              <p className="text-cream text-lg mb-2">
+                No encontramos productos para &laquo;{search}&raquo;
+              </p>
+              <p className="text-muted text-sm mb-6">
+                Prueba con otra búsqueda o explora todas las colecciones.
+              </p>
+              <Link
+                href="/tienda"
+                className="inline-block px-6 py-2.5 border border-gold text-gold text-xs font-cinzel tracking-widest uppercase hover:bg-gold hover:text-bg transition-colors"
+              >
+                Ver todos los productos
+              </Link>
+            </>
+          ) : (
+            <p className="text-muted text-lg">No se encontraron productos</p>
+          )}
         </div>
       )}
 

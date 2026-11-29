@@ -4,6 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useCart } from "@/lib/cart"
+import { SearchInput } from "./SearchInput"
 
 const NAV_LINKS = [
   { href: "/tienda", label: "Tienda" },
@@ -13,6 +14,7 @@ const NAV_LINKS = [
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const totalItems = useCart((s) => s.totalItems)
   const openCart = useCart((s) => s.openCart)
 
@@ -65,6 +67,16 @@ export function Header() {
 
           {/* Right icons */}
           <div className="flex items-center gap-4">
+            <button
+              onClick={() => setSearchOpen(!searchOpen)}
+              className="text-cream/80 hover:text-gold transition-colors"
+              aria-label="Buscar"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+            </button>
             <Link
               href="/cuenta"
               className="text-cream/80 hover:text-gold transition-colors"
@@ -109,6 +121,19 @@ export function Header() {
               </Link>
             ))}
           </nav>
+        )}
+
+        {/* Search bar slide-down */}
+        {searchOpen && (
+          <div className="border-t border-border bg-bg px-4 py-3">
+            <div className="max-w-xl mx-auto">
+              <SearchInput
+                autoFocus
+                onSearch={() => setSearchOpen(false)}
+                placeholder="Buscar productos…"
+              />
+            </div>
+          </div>
         )}
       </header>
     </>
