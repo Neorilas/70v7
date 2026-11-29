@@ -69,6 +69,41 @@ describe("Admin Products API", () => {
       expect(prisma.product.create).toHaveBeenCalled()
     })
 
+    it("crea producto con campos SEO", async () => {
+      vi.mocked(prisma.product.create).mockResolvedValue({ id: 2, slug: "seo-test" } as never)
+
+      const { POST } = await import("@/app/api/admin/products/route")
+      const req = createRequest("/api/admin/products", {
+        method: "POST",
+        body: {
+          name: "SEO Test", slug: "seo-test", price: 20,
+          seoTitle: "Título SEO personalizado",
+          seoDescription: "Meta descripción optimizada para buscadores.",
+        },
+      })
+      const res = await POST(req)
+
+      expect(res.status).toBe(201)
+      expect(prisma.product.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            seoTitle: "Título SEO personalizado",
+            seoDescription: "Meta descripción optimizada para buscadores.",
+          }),
+        })
+      )
+    })
+
+    it("rechaza seoTitle mayor de 70 caracteres", async () => {
+      const { POST } = await import("@/app/api/admin/products/route")
+      const req = createRequest("/api/admin/products", {
+        method: "POST",
+        body: { name: "X", slug: "x", price: 10, seoTitle: "a".repeat(71) },
+      })
+      const res = await POST(req)
+      expect(res.status).toBe(400)
+    })
+
     it("rechaza body inválido", async () => {
       const { POST } = await import("@/app/api/admin/products/route")
       const req = createRequest("/api/admin/products", {
@@ -136,6 +171,23 @@ describe("Admin Products API", () => {
             { id: 20, url: "/img1.jpg", position: 0, isMain: true },
             { url: "/img2.jpg", position: 1, isMain: false },
           ],
+        },
+      })
+      const res = await PUT(req, { params: Promise.resolve({ id: "1" }) })
+
+      expect(res.status).toBe(200)
+      expect(prisma.$transaction).toHaveBeenCalled()
+    })
+
+    it("actualiza campos SEO", async () => {
+      vi.mocked(prisma.product.findUnique).mockResolvedValue({ id: 1, slug: "test" } as never)
+
+      const { PUT } = await import("@/app/api/admin/products/[id]/route")
+      const req = createRequest("/api/admin/products/1", {
+        method: "PUT",
+        body: {
+          seoTitle: "Título SEO",
+          seoDescription: "Meta descripción corta.",
         },
       })
       const res = await PUT(req, { params: Promise.resolve({ id: "1" }) })

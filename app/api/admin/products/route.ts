@@ -63,6 +63,8 @@ const createSchema = z.object({
   slug: z.string().min(1),
   description: z.string().optional(),
   shortDesc: z.string().optional(),
+  seoTitle: z.string().max(70).optional().nullable(),
+  seoDescription: z.string().max(160).optional().nullable(),
   price: z.number().positive(),
   comparePrice: z.number().positive().optional().nullable(),
   sku: z.string().optional(),

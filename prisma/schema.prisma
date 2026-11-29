@@ -26,9 +26,11 @@ model Product {
   id           Int              @id @default(autoincrement())
   slug         String           @unique @db.VarChar(200)
   name         String           @db.VarChar(300)
-  description  String?          @db.Text
-  shortDesc    String?          @db.Text
-  price        Decimal          @db.Decimal(10, 2)
+  description    String?          @db.Text
+  shortDesc      String?          @db.Text
+  seoTitle       String?          @db.VarChar(70)
+  seoDescription String?          @db.VarChar(160)
+  price          Decimal          @db.Decimal(10, 2)
   comparePrice Decimal?         @db.Decimal(10, 2)
   sku          String?          @db.VarChar(100)
   collectionId Int?

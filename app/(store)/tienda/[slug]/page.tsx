@@ -15,27 +15,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const product = await prisma.product.findUnique({
     where: { slug, active: true },
-    select: { name: true, shortDesc: true, images: { where: { isMain: true }, take: 1 } },
+    select: { name: true, shortDesc: true, seoTitle: true, seoDescription: true, images: { where: { isMain: true }, take: 1 } },
   })
 
   if (!product) return { title: "Producto no encontrado" }
 
+  const title = product.seoTitle || product.name
+  const desc = product.seoDescription || product.shortDesc || `${product.name} — Ropa católica con estética friki. Compra online en 70v7.`
   const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"
   return {
-    title: product.name,
-    description: product.shortDesc || `${product.name} — Ropa católica con estética friki. Compra online en 70v7.`,
+    title,
+    description: desc,
     alternates: { canonical: `/tienda/${slug}` },
     openGraph: {
-      title: `${product.name} | 70v7`,
-      description: product.shortDesc || `${product.name} — Ropa católica con estética friki.`,
+      title: `${title} | 70v7`,
+      description: desc,
       type: "website",
       url: `${BASE}/tienda/${slug}`,
       images: product.images[0]?.url ? [{ url: product.images[0].url, alt: product.name }] : [],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${product.name} | 70v7`,
-      description: product.shortDesc || `${product.name} — Ropa católica 70v7`,
+      title: `${title} | 70v7`,
+      description: desc,
       images: product.images[0]?.url ? [product.images[0].url] : [],
     },
   }
@@ -139,14 +141,16 @@ export default async function ProductPage({ params }: Props) {
 
       {/* Description */}
       {serialized.description && (
-        <div className="mt-12 border-t border-border pt-8 max-w-3xl">
+        <article className="mt-12 border-t border-border pt-8 max-w-3xl">
           <h2 className="font-cinzel text-sm tracking-widest uppercase text-cream mb-4">
             Descripción
           </h2>
-          <div className="text-sm text-cream/70 leading-relaxed whitespace-pre-line">
-            {serialized.description}
+          <div className="text-sm text-cream/70 leading-relaxed space-y-3">
+            {serialized.description.split(/\n\n+/).map((paragraph, i) => (
+              <p key={i}>{paragraph}</p>
+            ))}
           </div>
-        </div>
+        </article>
       )}
     </div>
   )

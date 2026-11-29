@@ -27,6 +27,8 @@ export function ProductForm({ productId }: ProductFormProps) {
   const [slug, setSlug] = useState("")
   const [description, setDescription] = useState("")
   const [shortDesc, setShortDesc] = useState("")
+  const [seoTitle, setSeoTitle] = useState("")
+  const [seoDescription, setSeoDescription] = useState("")
   const [price, setPrice] = useState("")
   const [comparePrice, setComparePrice] = useState("")
   const [sku, setSku] = useState("")
@@ -52,6 +54,8 @@ export function ProductForm({ productId }: ProductFormProps) {
           setSlug(data.slug)
           setDescription(data.description || "")
           setShortDesc(data.shortDesc || "")
+          setSeoTitle(data.seoTitle || "")
+          setSeoDescription(data.seoDescription || "")
           setPrice(data.price.toString())
           setComparePrice(data.comparePrice?.toString() || "")
           setSku(data.sku || "")
@@ -98,6 +102,8 @@ export function ProductForm({ productId }: ProductFormProps) {
       slug,
       description: description || null,
       shortDesc: shortDesc || null,
+      seoTitle: seoTitle || null,
+      seoDescription: seoDescription || null,
       price: parseFloat(price),
       comparePrice: comparePrice ? parseFloat(comparePrice) : null,
       sku: sku || null,
@@ -218,6 +224,39 @@ export function ProductForm({ productId }: ProductFormProps) {
             className="w-full bg-bg border border-border px-3 py-2 text-sm text-cream font-crimson focus:border-gold focus:outline-none resize-none"
           />
         </div>
+
+        {/* SEO */}
+        <details className="border border-border p-4 space-y-3">
+          <summary className="font-cinzel text-xs font-bold text-gold uppercase tracking-wider cursor-pointer">
+            SEO (opcional)
+          </summary>
+          <div className="space-y-1">
+            <label className="text-xs text-muted font-crimson">
+              Título SEO <span className="text-cream/40">({seoTitle.length}/70)</span>
+            </label>
+            <input
+              type="text"
+              value={seoTitle}
+              onChange={(e) => setSeoTitle(e.target.value)}
+              maxLength={70}
+              placeholder={name || "Se usará el nombre del producto"}
+              className="w-full bg-bg border border-border px-3 py-2 text-sm text-cream font-crimson focus:border-gold focus:outline-none"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs text-muted font-crimson">
+              Meta descripción <span className="text-cream/40">({seoDescription.length}/160)</span>
+            </label>
+            <textarea
+              value={seoDescription}
+              onChange={(e) => setSeoDescription(e.target.value)}
+              maxLength={160}
+              rows={2}
+              placeholder={shortDesc || "Se usará la descripción corta"}
+              className="w-full bg-bg border border-border px-3 py-2 text-sm text-cream font-crimson focus:border-gold focus:outline-none resize-none"
+            />
+          </div>
+        </details>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="space-y-1">

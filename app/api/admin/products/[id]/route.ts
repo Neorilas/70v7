@@ -43,6 +43,8 @@ const updateSchema = z.object({
   slug: z.string().min(1).optional(),
   description: z.string().optional().nullable(),
   shortDesc: z.string().optional().nullable(),
+  seoTitle: z.string().max(70).optional().nullable(),
+  seoDescription: z.string().max(160).optional().nullable(),
   price: z.number().positive().optional(),
   comparePrice: z.number().positive().optional().nullable(),
   sku: z.string().optional().nullable(),

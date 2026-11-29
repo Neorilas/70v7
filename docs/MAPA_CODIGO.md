@@ -1,6 +1,6 @@
 # MAPA DEL CÓDIGO — 70v7
 
-> Última actualización: 2026-11-28
+> Última actualización: 2026-11-29
 > Leer **antes** de buscar. Actualizar en el mismo commit que el cambio.
 
 ---
@@ -22,7 +22,7 @@
 | `middleware.ts` | Protege `/admin` (requiere role=admin) y `/cuenta` (requiere sesión). Usa `getToken` de next-auth/jwt | Aviso de deprecación en Next.js 16 sobre middleware convention — funciona pero sale warning en build |
 | `next.config.ts` | Standalone output + optimización de imágenes: AVIF/WebP, deviceSizes reducidos (640–1920), caché de imágenes 1 año | — |
 | `package.json` | Next.js 16.2.6, React 19, Prisma 5, Zod 4, Zustand 5, Stripe 22, Auth.js beta 31 | `db:tunnel` abre túnel SSH al PostgreSQL de Hetzner en puerto 55433 |
-| `prisma/schema.prisma` | 11 modelos + enum + PostgreSQL. PasswordResetToken añadido post-CONTEXTO_PROYECTO | La BD pasó de MySQL a PostgreSQL. Los `@db.VarChar` y `@db.Text` siguen siendo válidos en PG |
+| `prisma/schema.prisma` | 11 modelos + enum + PostgreSQL. PasswordResetToken añadido post-CONTEXTO_PROYECTO. Product tiene `seoTitle` (VarChar 70) y `seoDescription` (VarChar 160) opcionales para metadatos SEO personalizados | La BD pasó de MySQL a PostgreSQL. Los `@db.VarChar` y `@db.Text` siguen siendo válidos en PG. Los campos SEO caen a `shortDesc` y luego a un genérico si están vacíos |
 
 ---
 
@@ -103,7 +103,7 @@ El pedido se crea como `pending` ANTES del pago. Si el pago falla, queda un pedi
 |---|---|---|---|
 | Home | `page.tsx` | HeroSlider, ProductCard, sección valores de marca, **JSON-LD Organization + WebSite (con SearchAction)** | Server (fetch directo Prisma). Destacados: 4 productos al azar de la colección 70v7 (`collection.slug = "70v7"`, se barajan en JS). Hero fallback con gradiente y CTA si no hay heroes en BD. Colecciones usan `collection-gradient-N` si no tienen imageUrl |
 | Tienda (catálogo) | `tienda/page.tsx` | ProductCard + filtros colección + paginación. **generateMetadata dinámico**: canonical `/tienda`, `noindex` en URLs con filtros (`?collection=`, `?search=`) | Server |
-| Producto | `tienda/[slug]/page.tsx` + `ProductDetail.tsx` | ProductGallery, VariantSelector, SizeGuide, Button, Badge. **JSON-LD Product+Offer+BreadcrumbList**, breadcrumbs visibles, OG completo con imagen, Twitter Card summary_large_image | Server (data) + Client (interacción) |
+| Producto | `tienda/[slug]/page.tsx` + `ProductDetail.tsx` | ProductGallery, VariantSelector, SizeGuide, Button, Badge. **JSON-LD Product+Offer+BreadcrumbList**, breadcrumbs visibles, OG completo con imagen, Twitter Card summary_large_image. Metadatos usan `seoTitle`/`seoDescription` → `shortDesc` → genérico. Descripción larga en `<article>` con párrafos `<p>` | Server (data) + Client (interacción) |
 | Colecciones listado | `colecciones/page.tsx` | Cards con imagen y conteo | Server |
 | Colección detalle | `colecciones/[slug]/page.tsx` | CollectionBanner, ProductCard. **JSON-LD CollectionPage+ItemList+BreadcrumbList**, OG con canonical | Server |
 | Checkout | `checkout/page.tsx` | CheckoutForm (2 pasos: envío + Stripe Elements) | Client |
@@ -185,7 +185,7 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 | Componente | Qué hace |
 |---|---|
 | `Sidebar.tsx` | Sidebar fija con links: Dashboard, Pedidos, Productos, Colecciones, Heroes, Ajustes |
-| `ProductForm.tsx` | Formulario completo de producto (datos + variantes + imágenes) |
+| `ProductForm.tsx` | Formulario completo de producto (datos + SEO + variantes + imágenes). Sección SEO colapsable con `seoTitle` (máx 70 chars) y `seoDescription` (máx 160 chars) con contadores |
 | `VariantEditor.tsx` | Tabla editable de variantes con generación rápida de tallas predefinidas. Adulto: XS, S, M, L, XL, XXL, XXXL. Infantil: 2, 4, 6, 8, 10, 12, 14. Botones de talla individual y "Generar tallas" (todas de golpe con color y stock por defecto) |
 | `ImageUploader.tsx` | Drag&drop de imágenes, reordenable, preview |
 
