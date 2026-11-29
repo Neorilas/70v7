@@ -18,7 +18,8 @@ export default function LoginPage() {
 function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const callbackUrl = searchParams.get("callbackUrl") || "/cuenta"
+  const rawCallback = searchParams.get("callbackUrl")
+  const callbackUrl = rawCallback && rawCallback.startsWith("/") && !rawCallback.startsWith("//") ? rawCallback : "/cuenta"
   const registered = searchParams.get("registered")
   const reset = searchParams.get("reset")
 
@@ -56,26 +57,34 @@ function LoginForm() {
 
     setLoading(true)
 
-    const result = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    })
+    try {
+      const result = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+      })
 
-    setLoading(false)
+      if (result?.error) {
+        setError("Email o contraseña incorrectos")
+        return
+      }
 
-    if (result?.error) {
-      setError("Email o contraseña incorrectos")
-      return
+      const session = await getSession()
+      if (!session) {
+        setError("No se pudo iniciar sesión, inténtalo de nuevo")
+        return
+      }
+
+      const destination = rawCallback
+        ? callbackUrl
+        : session.user?.role === "admin" ? "/admin" : "/cuenta"
+      router.push(destination)
+      router.refresh()
+    } catch {
+      setError("Error de conexión, inténtalo de nuevo")
+    } finally {
+      setLoading(false)
     }
-
-    const session = await getSession()
-    if (session?.user?.role === "admin") {
-      router.push("/admin")
-    } else {
-      router.push(callbackUrl)
-    }
-    router.refresh()
   }
 
   return (
