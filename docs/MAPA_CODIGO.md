@@ -35,6 +35,7 @@
 | `lib/stripe.ts` | Cliente Stripe con placeholder key si no hay env |
 | `lib/resend.ts` | Cliente Resend + `FROM_EMAIL` |
 | `lib/cart.ts` | Zustand store (`useCart`). Persist en localStorage con key `70v7-cart`. Items: `CartItem[]`. Acciones: add/remove/update/clear/toggle |
+| `lib/wishlist.ts` | Zustand store (`useWishlist`). Persist en localStorage con key `70v7-wishlist`. Items: `WishlistItem[]` (productId, slug, name, price, imageUrl). Acciones: add/remove/toggle/isInWishlist/clear |
 | `lib/utils.ts` | `cn()` (clsx + twMerge), `formatPrice()` (Intl EUR), `generateOrderNumber()` (70V7-AAMM-RANDOM), `slugify()` |
 
 ---
@@ -106,6 +107,7 @@ El pedido se crea como `pending` ANTES del pago. Si el pago falla, queda un pedi
 | Producto | `tienda/[slug]/page.tsx` + `ProductDetail.tsx` | ProductGallery, VariantSelector, SizeGuide, Button, Badge. **JSON-LD Product+Offer+BreadcrumbList**, breadcrumbs visibles, OG completo con imagen, Twitter Card summary_large_image. Metadatos usan `seoTitle`/`seoDescription` → `shortDesc` → genérico. Descripción larga en `<article>` con párrafos `<p>` | Server (data) + Client (interacción) |
 | Colecciones listado | `colecciones/page.tsx` | Cards con imagen y conteo | Server |
 | Colección detalle | `colecciones/[slug]/page.tsx` | CollectionBanner, ProductCard. **JSON-LD CollectionPage+ItemList+BreadcrumbList**, OG con canonical | Server |
+| Favoritos | `favoritos/page.tsx` | ProductCardWishlist (con botón quitar). Lista de favoritos desde localStorage. Estado vacío con CTA a tienda | Client |
 | Checkout | `checkout/page.tsx` | CheckoutForm (2 pasos: envío + Stripe Elements) | Client |
 | Confirmación | `checkout/confirmacion/page.tsx` | — | Pendiente de verificar contenido |
 | Tallajes | `tallajes/page.tsx` | Tabla estática de tallas | Pendiente de verificar contenido |
@@ -166,10 +168,10 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 
 | Componente | Qué hace |
 |---|---|
-| `Header.tsx` | Barra "envío gratis 60€", nav desktop/mobile hamburger, logo centrado, iconos cuenta y carrito con badge |
+| `Header.tsx` | Barra "envío gratis 60€", nav desktop/mobile hamburger, logo centrado, iconos cuenta, favoritos (corazón con badge) y carrito con badge |
 | `Footer.tsx` | 3 columnas: marca, links tienda, info. Copyright + "Mateo 18:22" |
 | `HeroSlider.tsx` | Slider automático (6s), flechas, dots, imagen de fondo con gradient. Fallback `.hero-gradient` + círculos decorativos dorados si no hay imageUrl. CTA "Explorar tienda" cuando no hay ctaUrl |
-| `ProductCard.tsx` | Imagen cuadrada, badges (Agotado/Oferta), hover: zoom 110%, borde dorado, overlay gradiente, etiqueta "Ver producto", precio dorado/tachado |
+| `ProductCard.tsx` | Imagen cuadrada, badges (Agotado/Oferta), hover: zoom 110%, borde dorado, overlay gradiente, etiqueta "Ver producto", precio dorado/tachado. Botón corazón wishlist (esquina superior derecha, visible en mobile, hover en desktop). Requiere prop `productId` |
 | `ProductGallery.tsx` | Imagen principal + thumbnails + modal zoom fullscreen |
 | `VariantSelector.tsx` | Botones talla + círculos color. Cruza size×color para encontrar variante |
 | `CollectionBanner.tsx` | Hero banner con imagen, gradiente y título |
@@ -233,6 +235,7 @@ Paleta marfil/oliva: fondo `#F7F4EF`, acento `#5C6B4F`, texto `#2A2A28`. Consist
 | `helpers/request.ts` | `createRequest(url, opts?)` → NextRequest para tests de API routes |
 | `lib-utils.test.ts` | `cn`, `formatPrice`, `generateOrderNumber`, `slugify` (16 tests) |
 | `lib-cart.test.ts` | Zustand cart store: add/remove/update/clear/toggle/totals (15 tests) |
+| `lib-wishlist.test.ts` | Zustand wishlist store: add/remove/toggle/isInWishlist/clear/totalItems (12 tests) |
 | `api-products.test.ts` | GET /api/products (paginación, filtros), GET /api/products/[slug] (7 tests) |
 | `api-collections.test.ts` | GET /api/collections (1 test) |
 | `api-cart-validate.test.ts` | POST /api/cart/validate: stock, inactivo, agotado, inválido (6 tests) |
@@ -245,7 +248,7 @@ Paleta marfil/oliva: fondo `#F7F4EF`, acento `#5C6B4F`, texto `#2A2A28`. Consist
 | `api-account.test.ts` | Account orders list/detail, profile GET/PUT, cambio contraseña, direcciones (12 tests) |
 | `middleware.test.ts` | Middleware auth: admin, customer, redirect, matcher (6 tests) |
 
-**Config**: `vitest.config.ts` — Vitest 5 + happy-dom + v8 coverage. 138 tests. Umbrales: lines 90%, functions 90%, branches 85%, statements 90%. Los archivos de config puro (db.ts, stripe.ts, resend.ts, auth.ts) están excluidos de cobertura por ser wrappers mockeados.
+**Config**: `vitest.config.ts` — Vitest 5 + happy-dom + v8 coverage. 153 tests. Umbrales: lines 90%, functions 90%, branches 85%, statements 90%. Los archivos de config puro (db.ts, stripe.ts, resend.ts, auth.ts) están excluidos de cobertura por ser wrappers mockeados.
 
 ---
 

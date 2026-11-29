@@ -44,6 +44,7 @@ export default async function HomePage() {
 
   const products = shuffled.map((p) => ({
     id: p.id,
+    productId: p.id,
     slug: p.slug,
     name: p.name,
     price: Number(p.price),
