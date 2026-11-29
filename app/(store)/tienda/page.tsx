@@ -38,7 +38,7 @@ export default async function TiendaPage({ searchParams }: Props) {
     where.collection = { slug: collectionSlug }
   }
   if (search) {
-    where.name = { contains: search }
+    where.name = { contains: search.slice(0, 100), mode: "insensitive" }
   }
 
   const [products, total, collections] = await Promise.all([

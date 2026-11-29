@@ -69,7 +69,7 @@ describe("GET /api/products", () => {
 
     expect(prisma.product.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: expect.objectContaining({ name: { contains: "dragon" } }),
+        where: expect.objectContaining({ name: { contains: "dragon", mode: "insensitive" } }),
       })
     )
   })

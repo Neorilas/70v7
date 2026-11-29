@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge"
 import { formatPrice, cn } from "@/lib/utils"
 import { useCart } from "@/lib/cart"
 import { useWishlist } from "@/lib/wishlist"
+import { showCartToast } from "@/lib/toast"
 
 export interface ProductVariant {
   id: number
@@ -43,19 +44,20 @@ export function ProductCard({
   const [showSizes, setShowSizes] = useState(false)
   const [added, setAdded] = useState(false)
   const sizeRef = useRef<HTMLDivElement>(null)
+  const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const addItem = useCart((s) => s.addItem)
-  const openCart = useCart((s) => s.openCart)
   const toggleItem = useWishlist((s) => s.toggleItem)
-  const isInWishlist = useWishlist((s) => s.isInWishlist)
-  const inWishlist = isInWishlist(productId)
+  const inWishlist = useWishlist((s) => s.items.some((i) => i.productId === productId))
 
   const soldOut = totalStock === 0
   const onSale = comparePrice && comparePrice > price
 
   const availableVariants = variants.filter((v) => v.stock > 0)
   const sizes = [...new Set(availableVariants.map((v) => v.size).filter(Boolean))] as string[]
-  const hasSingleVariant = availableVariants.length === 1
-  const hasMultipleSizes = sizes.length > 1
+
+  useEffect(() => {
+    return () => { if (addedTimer.current) clearTimeout(addedTimer.current) }
+  }, [])
 
   useEffect(() => {
     if (!showSizes) return
@@ -72,7 +74,7 @@ export function ProductCard({
     e.preventDefault()
     e.stopPropagation()
 
-    if (hasSingleVariant || (!hasMultipleSizes && availableVariants.length > 0)) {
+    if (availableVariants.length === 1) {
       addToCart(availableVariants[0])
     } else {
       setShowSizes(true)
@@ -89,7 +91,7 @@ export function ProductCard({
   function addToCart(variant: ProductVariant) {
     addItem({
       variantId: variant.id,
-      productId: productId ?? 0,
+      productId,
       productName: name,
       productSlug: slug,
       imageUrl: mainImage ?? "",
@@ -97,9 +99,10 @@ export function ProductCard({
       color: variant.color,
       price,
     })
-    openCart()
+    showCartToast({ productName: name, size: variant.size, imageUrl: mainImage ?? "" })
     setAdded(true)
-    setTimeout(() => setAdded(false), 1200)
+    if (addedTimer.current) clearTimeout(addedTimer.current)
+    addedTimer.current = setTimeout(() => setAdded(false), 1200)
   }
 
   const canQuickAdd = !soldOut && availableVariants.length > 0
@@ -139,7 +142,7 @@ export function ProductCard({
 
           {/* Quick add button */}
           {canQuickAdd && (
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300 z-10">
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 opacity-100 md:opacity-0 md:group-hover:opacity-100 group-focus-within:opacity-100 translate-y-0 md:translate-y-2 md:group-hover:translate-y-0 transition-all duration-300 z-10">
               <button
                 onClick={handleQuickAdd}
                 className={cn(

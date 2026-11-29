@@ -42,8 +42,7 @@ export function ProductDetail({ product }: Props) {
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false)
   const addItem = useCart((s) => s.addItem)
   const toggleWishlist = useWishlist((s) => s.toggleItem)
-  const isInWishlist = useWishlist((s) => s.isInWishlist)
-  const inWishlist = isInWishlist(product.id)
+  const inWishlist = useWishlist((s) => s.items.some((i) => i.productId === product.id))
 
   const totalStock = product.variants.reduce((sum, v) => sum + v.stock, 0)
   const soldOut = totalStock === 0

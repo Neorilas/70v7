@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     where.isFeatured = true
   }
   if (search) {
-    where.name = { contains: search }
+    where.name = { contains: search.slice(0, 100), mode: "insensitive" }
   }
 
   const [products, total] = await Promise.all([
