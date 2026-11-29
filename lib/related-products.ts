@@ -4,7 +4,7 @@ const RELATED_COUNT = 4
 
 const relatedInclude = {
   images: { where: { isMain: true }, take: 1 },
-  variants: { where: { active: true }, select: { stock: true } },
+  variants: { where: { active: true }, select: { id: true, size: true, color: true, colorHex: true, stock: true } },
   collection: { select: { name: true, slug: true } },
 } as const
 

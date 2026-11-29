@@ -170,6 +170,7 @@ export default async function ProductPage({ params }: Props) {
             {relatedProducts.map((rp) => (
               <ProductCard
                 key={rp.id}
+                productId={rp.id}
                 slug={rp.slug}
                 name={rp.name}
                 price={Number(rp.price)}
@@ -177,6 +178,7 @@ export default async function ProductPage({ params }: Props) {
                 mainImage={rp.images[0]?.url ?? null}
                 totalStock={rp.variants.reduce((s, v) => s + v.stock, 0)}
                 collection={rp.collection}
+                variants={rp.variants.map((v) => ({ id: v.id, size: v.size, color: v.color, colorHex: v.colorHex, stock: v.stock }))}
               />
             ))}
           </div>

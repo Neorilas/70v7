@@ -43,7 +43,6 @@ export default async function HomePage() {
   }))
 
   const products = shuffled.map((p) => ({
-    id: p.id,
     productId: p.id,
     slug: p.slug,
     name: p.name,
@@ -52,7 +51,6 @@ export default async function HomePage() {
     mainImage: p.images[0]?.url || null,
     totalStock: p.variants.reduce((sum, v) => sum + v.stock, 0),
     collection: p.collection,
-    productId: p.id,
     variants: p.variants.map((v) => ({ id: v.id, size: v.size, color: v.color, colorHex: v.colorHex, stock: v.stock })),
   }))
 
@@ -143,7 +141,7 @@ export default async function HomePage() {
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
             {products.map((p) => (
-              <ProductCard key={p.id} {...p} />
+              <ProductCard key={p.productId} {...p} />
             ))}
           </div>
         </section>
