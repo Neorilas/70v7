@@ -104,19 +104,43 @@ describe("Admin Orders API", () => {
     it("actualiza estado del pedido", async () => {
       vi.mocked(prisma.order.update).mockResolvedValue({
         ...mockOrder,
-        status: "processing",
+        status: "delivered",
         items: [],
       } as never)
 
       const { PATCH } = await import("@/app/api/admin/orders/[id]/route")
       const req = createRequest("/api/admin/orders/1", {
         method: "PATCH",
-        body: { status: "processing" },
+        body: { status: "delivered" },
       })
       const res = await PATCH(req, { params: Promise.resolve({ id: "1" }) })
       const data = await res.json()
 
-      expect(data.status).toBe("processing")
+      expect(data.status).toBe("delivered")
+    })
+
+    it("envía email al marcar como processing", async () => {
+      vi.mocked(prisma.order.update).mockResolvedValue({
+        ...mockOrder,
+        status: "processing",
+        orderNumber: "70V7-2611-ABC123",
+        items: [],
+      } as never)
+      vi.mocked(resend.emails.send).mockResolvedValue({ id: "email_1" } as never)
+
+      const { PATCH } = await import("@/app/api/admin/orders/[id]/route")
+      const req = createRequest("/api/admin/orders/1", {
+        method: "PATCH",
+        body: { status: "processing" },
+      })
+      await PATCH(req, { params: Promise.resolve({ id: "1" }) })
+
+      expect(resend.emails.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: "juan@test.com",
+          subject: expect.stringContaining("70V7-2611-ABC123"),
+        })
+      )
     })
 
     it("envía email al marcar como shipped", async () => {

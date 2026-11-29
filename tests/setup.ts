@@ -57,6 +57,10 @@ vi.mock("@/emails/OrderShipped", () => ({
   default: vi.fn().mockReturnValue("OrderShipped"),
 }))
 
+vi.mock("@/emails/OrderProcessing", () => ({
+  default: vi.fn().mockReturnValue("OrderProcessing"),
+}))
+
 vi.mock("@/emails/PasswordReset", () => ({
   default: vi.fn().mockReturnValue("PasswordReset"),
 }))

@@ -42,7 +42,7 @@ export default function PasswordReset({ resetUrl }: PasswordResetProps) {
 }
 
 const body = {
-  backgroundColor: "#0A0A0A",
+  backgroundColor: "#F7F4EF",
   fontFamily: "Georgia, serif",
 }
 
@@ -53,7 +53,7 @@ const container = {
 }
 
 const logo = {
-  color: "#C9A84C",
+  color: "#5C6B4F",
   fontSize: "28px",
   textAlign: "center" as const,
   letterSpacing: "0.2em",
@@ -61,12 +61,12 @@ const logo = {
 }
 
 const hr = {
-  borderColor: "#1E1E1E",
+  borderColor: "#D6D1C8",
   margin: "0 0 24px",
 }
 
 const paragraph = {
-  color: "#F5F0E8",
+  color: "#2A2A28",
   fontSize: "16px",
   lineHeight: "1.6",
 }
@@ -78,15 +78,16 @@ const ctaSection = {
 
 const cta = {
   display: "inline-block",
-  backgroundColor: "#C9A84C",
-  color: "#0A0A0A",
+  backgroundColor: "#5C6B4F",
+  color: "#F7F4EF",
   padding: "14px 24px",
   textDecoration: "none",
   fontWeight: "bold" as const,
   letterSpacing: "0.1em",
+  borderRadius: "4px",
 }
 
 const note = {
-  color: "#6B6B6B",
+  color: "#7A7A72",
   fontSize: "14px",
 }

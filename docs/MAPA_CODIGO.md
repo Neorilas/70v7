@@ -205,9 +205,12 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 
 ## Emails (`emails/`)
 
+Paleta marfil/oliva: fondo `#F7F4EF`, acento `#5C6B4F`, texto `#2A2A28`. Consistente con la web.
+
 | Plantilla | Cuándo se envía |
 |---|---|
-| `OrderConfirmation.tsx` | Webhook Stripe tras pago exitoso |
+| `OrderConfirmation.tsx` | Webhook Stripe tras pago exitoso (`paid`) |
+| `OrderProcessing.tsx` | Admin marca pedido como "processing" |
 | `OrderShipped.tsx` | Admin marca pedido como "shipped" |
 | `PasswordReset.tsx` | POST `/api/auth/forgot-password` |
 
@@ -236,13 +239,13 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 | `api-checkout-intent.test.ts` | POST /api/checkout/intent: PaymentIntent, envío, CP Canarias, stock (8 tests) |
 | `api-webhooks-stripe.test.ts` | POST /api/webhooks/stripe: pago, email, firma, duplicado (5 tests) |
 | `api-admin-products.test.ts` | CRUD admin productos: list, create, detail, update con variantes, delete (12 tests) |
-| `api-admin-orders.test.ts` | Admin pedidos: list, detail, patch status, email shipped (8 tests) |
+| `api-admin-orders.test.ts` | Admin pedidos: list, detail, patch status, email processing, email shipped (10 tests) |
 | `api-admin-misc.test.ts` | Heroes CRUD+reorder, collections CRUD+protección, settings, upload (21 tests) |
 | `api-auth.test.ts` | Register, forgot-password, reset-password (10 tests) |
 | `api-account.test.ts` | Account orders list/detail, profile GET/PUT, cambio contraseña, direcciones (12 tests) |
 | `middleware.test.ts` | Middleware auth: admin, customer, redirect, matcher (6 tests) |
 
-**Config**: `vitest.config.ts` — Vitest 5 + happy-dom + v8 coverage. Umbrales: lines 90%, functions 90%, branches 85%, statements 90%. Los archivos de config puro (db.ts, stripe.ts, resend.ts, auth.ts) están excluidos de cobertura por ser wrappers mockeados.
+**Config**: `vitest.config.ts` — Vitest 5 + happy-dom + v8 coverage. 138 tests. Umbrales: lines 90%, functions 90%, branches 85%, statements 90%. Los archivos de config puro (db.ts, stripe.ts, resend.ts, auth.ts) están excluidos de cobertura por ser wrappers mockeados.
 
 ---
 

@@ -102,7 +102,7 @@ export default function OrderConfirmation({
 }
 
 const body = {
-  backgroundColor: "#0A0A0A",
+  backgroundColor: "#F7F4EF",
   fontFamily: "Georgia, serif",
 }
 
@@ -113,7 +113,7 @@ const container = {
 }
 
 const logo = {
-  color: "#C9A84C",
+  color: "#5C6B4F",
   fontSize: "28px",
   textAlign: "center" as const,
   letterSpacing: "0.2em",
@@ -121,24 +121,24 @@ const logo = {
 }
 
 const hr = {
-  borderColor: "#1E1E1E",
+  borderColor: "#D6D1C8",
   margin: "0 0 24px",
 }
 
 const hrLight = {
-  borderColor: "#2A2A2A",
+  borderColor: "#E5E0D8",
   margin: "12px 0",
 }
 
 const title = {
-  color: "#F5F0E8",
+  color: "#2A2A28",
   fontSize: "22px",
   textAlign: "center" as const,
   margin: "0 0 16px",
 }
 
 const paragraph = {
-  color: "#F5F0E8",
+  color: "#2A2A28",
   fontSize: "16px",
   lineHeight: "1.6",
 }
@@ -146,7 +146,7 @@ const paragraph = {
 const tableSection = {
   margin: "24px 0",
   padding: "16px",
-  backgroundColor: "#111111",
+  backgroundColor: "#EDEAE4",
   borderRadius: "4px",
 }
 
@@ -155,17 +155,17 @@ const itemRow = {
 }
 
 const itemName = {
-  color: "#F5F0E8",
+  color: "#2A2A28",
   fontSize: "14px",
 }
 
 const variantText = {
-  color: "#9B9B9B",
+  color: "#7A7A72",
   fontSize: "13px",
 }
 
 const itemPrice = {
-  color: "#F5F0E8",
+  color: "#2A2A28",
   fontSize: "14px",
   textAlign: "right" as const,
 }
@@ -175,20 +175,20 @@ const totalRow = {
 }
 
 const totalLabel = {
-  color: "#C9A84C",
+  color: "#5C6B4F",
   fontSize: "16px",
   fontWeight: "bold" as const,
 }
 
 const totalValue = {
-  color: "#C9A84C",
+  color: "#5C6B4F",
   fontSize: "16px",
   fontWeight: "bold" as const,
   textAlign: "right" as const,
 }
 
 const note = {
-  color: "#6B6B6B",
+  color: "#7A7A72",
   fontSize: "14px",
   marginTop: "24px",
 }

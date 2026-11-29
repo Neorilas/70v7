@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth"
 import { resend, FROM_EMAIL } from "@/lib/resend"
 import { render } from "@react-email/components"
 import OrderShipped from "@/emails/OrderShipped"
+import OrderProcessing from "@/emails/OrderProcessing"
 import { z } from "zod"
 
 type Params = { params: Promise<{ id: string }> }
@@ -86,24 +87,34 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     },
   })
 
-  if (parsed.data.status === "shipped") {
-    const email = order.customer?.email || order.guestEmail
-    if (email) {
-      const html = await render(
-        OrderShipped({
-          orderNumber: order.orderNumber,
-          trackingNumber: order.trackingNumber,
-          trackingUrl: order.trackingUrl,
-        })
-      )
+  const email = order.customer?.email || order.guestEmail
 
-      await resend.emails.send({
-        from: FROM_EMAIL,
-        to: email,
-        subject: `¡Tu pedido está en camino! #${order.orderNumber}`,
-        html,
+  if (parsed.data.status === "processing" && email) {
+    const html = await render(
+      OrderProcessing({ orderNumber: order.orderNumber })
+    )
+    await resend.emails.send({
+      from: FROM_EMAIL,
+      to: email,
+      subject: `Estamos preparando tu pedido #${order.orderNumber}`,
+      html,
+    })
+  }
+
+  if (parsed.data.status === "shipped" && email) {
+    const html = await render(
+      OrderShipped({
+        orderNumber: order.orderNumber,
+        trackingNumber: order.trackingNumber,
+        trackingUrl: order.trackingUrl,
       })
-    }
+    )
+    await resend.emails.send({
+      from: FROM_EMAIL,
+      to: email,
+      subject: `¡Tu pedido está en camino! #${order.orderNumber}`,
+      html,
+    })
   }
 
   return NextResponse.json({
