@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next"
 import { prisma } from "@/lib/db"
 
+export const dynamic = "force-dynamic"
+
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
