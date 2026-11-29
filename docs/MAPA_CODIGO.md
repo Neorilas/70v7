@@ -10,19 +10,19 @@
 | Fichero | Qué hace | Trampas / notas |
 |---|---|---|
 | `app/layout.tsx` | Root layout: carga fuentes (Cinzel, Crimson Pro, JetBrains Mono) con `display:"swap"`, metadatos globales con OG, Twitter Card, canonical, icons y manifest, `lang="es"`. Si SITE_URL NO contiene "70v7.es", pone `noindex` | Las fuentes usan `display:"swap"` para CLS. OG global con `locale:"es_ES"` y `siteName:"70v7"` |
-| `app/sitemap.ts` | Sitemap dinámico: páginas estáticas + productos y colecciones activas de Prisma con `updatedAt` | Se sirve en `/sitemap.xml`. Excluye rutas privadas (auth, admin, cuenta, checkout) |
+| `app/sitemap.ts` | Sitemap dinámico: páginas estáticas + productos, colecciones y posts de blog activos de Prisma con `updatedAt` | Se sirve en `/sitemap.xml`. Excluye rutas privadas (auth, admin, cuenta, checkout). Blog posts con priority 0.6 |
 | `app/robots.ts` | robots.txt dinámico: en producción permite rastreo con Disallow de `/admin/`, `/api/`, `/cuenta/`, `/checkout/`, auth. En staging devuelve `Disallow: /` | Declara sitemap en producción |
 | `app/not-found.tsx` | Página 404 personalizada en español con links a inicio y tienda | `robots: noindex` |
 | `app/error.tsx` | Página de error con botón reintentar (client component) | — |
 | `app/global-error.tsx` | Error boundary global con estilos inline (sin depender de CSS) | — |
-| `components/seo/JsonLd.tsx` | Componentes SEO: `JsonLd` (inyección genérica), `organizationJsonLd`, `websiteJsonLd` (con SearchAction), `productJsonLd` (Product+Offer+shipping), `breadcrumbJsonLd`, `collectionJsonLd` (CollectionPage+ItemList) | El `BASE` viene de `NEXT_PUBLIC_SITE_URL`. Las imágenes se resuelven a URL absoluta |
+| `components/seo/JsonLd.tsx` | Componentes SEO: `JsonLd` (inyección genérica), `organizationJsonLd`, `websiteJsonLd` (con SearchAction), `productJsonLd` (Product+Offer+shipping), `breadcrumbJsonLd`, `collectionJsonLd` (CollectionPage+ItemList), `blogArticleJsonLd` (Article con author/publisher/dates) | El `BASE` viene de `NEXT_PUBLIC_SITE_URL`. Las imágenes se resuelven a URL absoluta |
 | `public/manifest.json` | Web App Manifest: nombre, theme_color oliva, background_color marfil, icono logo.png | — |
-| `app/globals.css` | Variables de color (`--color-gold`, `--color-bg`, etc.), `@theme inline` para Tailwind v4, animaciones (shimmer, float, fade-in-up), gradientes hero y colecciones, scrollbar custom | Tailwind v4 usa `@theme inline` en vez del `theme.extend` del config. Las clases `.hero-gradient` y `.collection-gradient-N` se usan cuando no hay imagen. **Paleta Marfil y oliva**: fondo claro `#F7F4EF`, acento oliva `#5C6B4F`, texto `#2A2A28`. Los nombres de variables (`gold`, `cream`) son legacy del tema oscuro anterior pero los valores son los de la paleta clara. `--color-crimson` es `#B84233` |
+| `app/globals.css` | Variables de color (`--color-gold`, `--color-bg`, etc.), `@theme inline` para Tailwind v4, `@plugin @tailwindcss/typography` para clase `prose`, animaciones (shimmer, float, fade-in-up), gradientes hero y colecciones, scrollbar custom | Tailwind v4 usa `@theme inline` en vez del `theme.extend` del config. Las clases `.hero-gradient` y `.collection-gradient-N` se usan cuando no hay imagen. `prose` se usa en `/blog/[slug]` para renderizar contenido HTML. **Paleta Marfil y oliva**: fondo claro `#F7F4EF`, acento oliva `#5C6B4F`, texto `#2A2A28`. Los nombres de variables (`gold`, `cream`) son legacy del tema oscuro anterior pero los valores son los de la paleta clara. `--color-crimson` es `#B84233` |
 | `public/images/logo.png` | Logo oficial 70V7 (negro sobre fondo blanco). Se usa en Header y Footer con `next/image` | El logo es negro; en fondos oscuros necesitaría `filter: invert(1)` |
 | `middleware.ts` | Protege `/admin` (requiere role=admin) y `/cuenta` (requiere sesión). Usa `getToken` de next-auth/jwt | Aviso de deprecación en Next.js 16 sobre middleware convention — funciona pero sale warning en build |
 | `next.config.ts` | Standalone output + optimización de imágenes: AVIF/WebP, deviceSizes reducidos (640–1920), caché de imágenes 1 año | — |
 | `package.json` | Next.js 16.2.6, React 19, Prisma 5, Zod 4, Zustand 5, Stripe 22, Auth.js beta 31 | `db:tunnel` abre túnel SSH al PostgreSQL de Hetzner en puerto 55433 |
-| `prisma/schema.prisma` | 11 modelos + enum + PostgreSQL. PasswordResetToken añadido post-CONTEXTO_PROYECTO. Product tiene `seoTitle` (VarChar 70) y `seoDescription` (VarChar 160) opcionales para metadatos SEO personalizados | La BD pasó de MySQL a PostgreSQL. Los `@db.VarChar` y `@db.Text` siguen siendo válidos en PG. Los campos SEO caen a `shortDesc` y luego a un genérico si están vacíos |
+| `prisma/schema.prisma` | 12 modelos + enum + PostgreSQL. PasswordResetToken y BlogPost añadidos post-CONTEXTO_PROYECTO. Product y BlogPost tienen `seoTitle` (VarChar 70) y `seoDescription` (VarChar 160) opcionales para metadatos SEO personalizados | La BD pasó de MySQL a PostgreSQL. Los `@db.VarChar` y `@db.Text` siguen siendo válidos en PG. Los campos SEO caen a `shortDesc`/`excerpt` y luego a un genérico si están vacíos |
 
 ---
 
@@ -86,6 +86,11 @@ El pedido se crea como `pending` ANTES del pago. Si el pago falla, queda un pedi
 | `api/admin/heroes/route.ts` | GET/POST | Listado/crear. PUT para reordenar (batch de ids) |
 | `api/admin/heroes/[id]/route.ts` | PUT/DELETE | Editar/borrar hero |
 | `api/admin/settings/route.ts` | GET/PUT | Lee/escribe settings como clave-valor. PUT hace upsert transaccional |
+| `api/admin/blog/route.ts` | GET | Listado paginado de posts con búsqueda (título y tags, case insensitive) |
+| | POST | Crear post (Zod validation). Revalida `/blog` |
+| `api/admin/blog/[id]/route.ts` | GET | Detalle de post |
+| | PUT | Editar post. Revalida `/blog` y `/blog/[slug]` |
+| | DELETE | Borrar post. Revalida paths |
 | `api/admin/upload/route.ts` | POST | Subida de imágenes (FormData). Valida tipo (jpeg/png/webp/avif) y tamaño (10MB). Guarda en `/public/images/productos/{slug}/` |
 
 ---
@@ -109,6 +114,8 @@ El pedido se crea como `pending` ANTES del pago. Si el pago falla, queda un pedi
 | Producto | `tienda/[slug]/page.tsx` + `ProductDetail.tsx` | ProductGallery, VariantSelector, SizeGuide, Button, Badge, **ProductCard (relacionados)**. **JSON-LD Product+Offer+BreadcrumbList**, breadcrumbs visibles, OG completo con imagen, Twitter Card summary_large_image. Metadatos usan `seoTitle`/`seoDescription` → `shortDesc` → genérico. Descripción larga en `<article>` con párrafos `<p>`. Sección "También te puede gustar": 4 productos de la misma colección, rellena con aleatorios si faltan (vía `lib/related-products.ts`) | Server (data) + Client (interacción) |
 | Colecciones listado | `colecciones/page.tsx` | Cards con imagen y conteo | Server |
 | Colección detalle | `colecciones/[slug]/page.tsx` | CollectionBanner, ProductCard. **JSON-LD CollectionPage+ItemList+BreadcrumbList**, OG con canonical | Server |
+| Blog listado | `blog/page.tsx` | Cards con imagen, título, excerpt, fecha, tags. Paginado (9 por página). `generateMetadata` con canonical `/blog` | Server |
+| Blog artículo | `blog/[slug]/page.tsx` | Contenido HTML con `prose` (typography plugin). JSON-LD Article + BreadcrumbList. OG con imagen del post. `generateMetadata` dinámico con `seoTitle`/`seoDescription` → `excerpt` → genérico | Server |
 | Favoritos | `favoritos/page.tsx` | ProductCardWishlist (con botón quitar). Lista de favoritos desde localStorage. Estado vacío con CTA a tienda | Client |
 | Checkout | `checkout/page.tsx` | CheckoutForm (2 pasos: envío + Stripe Elements) | Client |
 | Confirmación | `checkout/confirmacion/page.tsx` | — | Pendiente de verificar contenido |
@@ -159,6 +166,9 @@ AccountNav lateral + contenido
 | Colecciones | `colecciones/page.tsx` | CRUD completo: crear con nombre, slug, descripción, imagen (upload) y activa; listado con imagen; eliminar |
 | Colección editar | `colecciones/[id]/page.tsx` | Formulario completo con upload de imagen y botón eliminar |
 | Heroes | `heroes/page.tsx` | Reordenado drag&drop |
+| Blog listado | `blog/page.tsx` | Listado de posts con búsqueda, estado (borrador/publicado), botón crear |
+| Blog nuevo | `blog/nuevo/page.tsx` | Formulario: título, slug (auto), extracto, contenido (textarea HTML), imagen portada (upload), tags, SEO con contadores, publicado toggle, fecha |
+| Blog editar | `blog/[id]/page.tsx` | Editar post existente |
 | Ajustes | `ajustes/page.tsx` | Envío, umbral gratis, WhatsApp |
 
 ### Layout admin (`admin/layout.tsx`)
@@ -170,9 +180,9 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 
 | Componente | Qué hace |
 |---|---|
-| `Header.tsx` | Barra "envío gratis 60€", nav desktop/mobile hamburger, logo centrado, iconos búsqueda (lupa expandible), cuenta, favoritos (corazón con badge) y carrito con badge |
+| `Header.tsx` | Barra "envío gratis 60€", nav desktop/mobile hamburger (Tienda, Colecciones, Tallajes, Blog), logo centrado, iconos búsqueda (lupa expandible), cuenta, favoritos (corazón con badge) y carrito con badge |
 | `SearchInput.tsx` | Input de búsqueda reutilizable (client component). Navega a `/tienda?search=término`. Usa `useSearchParams` para reflejar búsqueda activa. Icono lupa, botón limpiar |
-| `Footer.tsx` | 3 columnas: marca, links tienda, info. Copyright + "Mateo 18:22" |
+| `Footer.tsx` | 3 columnas: marca, links tienda (incluye Blog), info. Copyright + "Mateo 18:22" |
 | `HeroSlider.tsx` | Slider automático (6s), flechas, dots, imagen de fondo con gradient. Fallback `.hero-gradient` + círculos decorativos dorados si no hay imageUrl. CTA "Explorar tienda" cuando no hay ctaUrl |
 | `ProductCard.tsx` | Imagen cuadrada, badges (Agotado/Oferta), hover: zoom 110%, borde dorado, overlay gradiente, **botón quick-add al carrito** (hover/tap: una variante → añade directo; varias tallas → mini-selector inline), **botón corazón wishlist** (esquina superior derecha, visible en mobile, hover en desktop). Requiere `productId` y `variants` opcionales |
 | `ProductGallery.tsx` | Imagen principal + thumbnails + modal zoom fullscreen |
@@ -189,9 +199,10 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 
 | Componente | Qué hace |
 |---|---|
-| `Sidebar.tsx` | Sidebar fija con links: Dashboard, Pedidos, Productos, Colecciones, Heroes, Ajustes |
+| `Sidebar.tsx` | Sidebar fija con links: Dashboard, Pedidos, Productos, Colecciones, Blog, Heroes, Ajustes |
 | `ProductForm.tsx` | Formulario completo de producto (datos + SEO + variantes + imágenes). Sección SEO colapsable con `seoTitle` (máx 70 chars) y `seoDescription` (máx 160 chars) con contadores |
 | `VariantEditor.tsx` | Tabla editable de variantes con generación rápida de tallas predefinidas. Adulto: XS, S, M, L, XL, XXL, XXXL. Infantil: 2, 4, 6, 8, 10, 12, 14. Botones de talla individual y "Generar tallas" (todas de golpe con color y stock por defecto) |
+| `BlogPostForm.tsx` | Formulario completo de post (datos + SEO colapsable con contadores + imagen portada con upload + tags + estado publicación) |
 | `ImageUploader.tsx` | Drag&drop de imágenes, reordenable, preview |
 
 ---
@@ -250,6 +261,7 @@ Paleta marfil/oliva: fondo `#F7F4EF`, acento `#5C6B4F`, texto `#2A2A28`. Consist
 | `api-admin-products.test.ts` | CRUD admin productos: list, create, detail, update con variantes, delete (12 tests) |
 | `api-admin-orders.test.ts` | Admin pedidos: list, detail, patch status, email processing, email shipped (10 tests) |
 | `api-admin-misc.test.ts` | Heroes CRUD+reorder, collections CRUD+protección, settings, upload (21 tests) |
+| `api-admin-blog.test.ts` | Blog admin CRUD: list, search, create, create con SEO, validación, detail, update, delete, auth (17 tests) |
 | `api-auth.test.ts` | Register, forgot-password, reset-password (10 tests) |
 | `api-account.test.ts` | Account orders list/detail, profile GET/PUT, cambio contraseña, direcciones (12 tests) |
 | `search-input.test.ts` | Exports de SearchInput y TiendaSearch (2 tests) |

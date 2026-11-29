@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { href: "/tienda", label: "Tienda" },
   { href: "/colecciones", label: "Colecciones" },
   { href: "/tallajes", label: "Tallajes" },
+  { href: "/blog", label: "Blog" },
 ]
 
 export function Header() {
