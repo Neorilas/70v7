@@ -3,6 +3,10 @@
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { slugify } from "@/lib/utils"
+import { MarkdownEditor } from "./MarkdownEditor"
+import { TagSelector } from "./TagSelector"
+
+type PublishMode = "draft" | "now" | "schedule"
 
 interface BlogPostFormProps {
   postId?: number
@@ -23,9 +27,18 @@ export function BlogPostForm({ postId }: BlogPostFormProps) {
   const [tags, setTags] = useState("")
   const [seoTitle, setSeoTitle] = useState("")
   const [seoDescription, setSeoDescription] = useState("")
-  const [published, setPublished] = useState(false)
+  const [publishMode, setPublishMode] = useState<PublishMode>("draft")
   const [publishedAt, setPublishedAt] = useState("")
+  const [scheduledAt, setScheduledAt] = useState("")
   const [autoSlug, setAutoSlug] = useState(!isEditing)
+  const [existingTags, setExistingTags] = useState<string[]>([])
+
+  useEffect(() => {
+    fetch("/api/admin/blog/tags")
+      .then((r) => r.json())
+      .then((data) => setExistingTags(data.tags || []))
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     if (isEditing) {
@@ -40,8 +53,16 @@ export function BlogPostForm({ postId }: BlogPostFormProps) {
           setTags(data.tags || "")
           setSeoTitle(data.seoTitle || "")
           setSeoDescription(data.seoDescription || "")
-          setPublished(data.published)
           setPublishedAt(data.publishedAt ? data.publishedAt.slice(0, 16) : "")
+          setScheduledAt(data.scheduledAt ? data.scheduledAt.slice(0, 16) : "")
+
+          if (data.scheduledAt && !data.published) {
+            setPublishMode("schedule")
+          } else if (data.published) {
+            setPublishMode("now")
+          } else {
+            setPublishMode("draft")
+          }
           setLoading(false)
         })
     }
@@ -76,7 +97,9 @@ export function BlogPostForm({ postId }: BlogPostFormProps) {
     e.preventDefault()
     setSaving(true)
 
-    const body = {
+    const now = new Date().toISOString()
+
+    const body: Record<string, unknown> = {
       title,
       slug,
       excerpt: excerpt || null,
@@ -85,8 +108,19 @@ export function BlogPostForm({ postId }: BlogPostFormProps) {
       tags: tags || null,
       seoTitle: seoTitle || null,
       seoDescription: seoDescription || null,
-      published,
-      publishedAt: publishedAt ? new Date(publishedAt).toISOString() : null,
+      published: publishMode === "now",
+      publishedAt:
+        publishMode === "now"
+          ? publishedAt
+            ? new Date(publishedAt).toISOString()
+            : now
+          : publishedAt
+            ? new Date(publishedAt).toISOString()
+            : null,
+      scheduledAt:
+        publishMode === "schedule" && scheduledAt
+          ? new Date(scheduledAt).toISOString()
+          : null,
     }
 
     const url = isEditing ? `/api/admin/blog/${postId}` : "/api/admin/blog"
@@ -122,7 +156,7 @@ export function BlogPostForm({ postId }: BlogPostFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8 max-w-4xl">
+    <form onSubmit={handleSubmit} className="space-y-8 max-w-6xl">
       {/* Datos básicos */}
       <div className="bg-surface border border-border p-6 space-y-4">
         <h2 className="font-cinzel text-sm font-bold text-cream uppercase tracking-wider">
@@ -177,27 +211,16 @@ export function BlogPostForm({ postId }: BlogPostFormProps) {
           />
         </div>
 
+        {/* Editor Markdown */}
         <div className="space-y-1">
-          <label className="text-xs text-muted font-crimson">Contenido *</label>
-          <textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            rows={15}
-            required
-            placeholder="Escribe el contenido del post (HTML permitido)"
-            className="w-full bg-bg border border-border px-3 py-2 text-sm text-cream font-crimson focus:border-gold focus:outline-none resize-y"
-          />
+          <label className="text-xs text-muted font-crimson">Contenido * (Markdown)</label>
+          <MarkdownEditor value={content} onChange={setContent} />
         </div>
 
+        {/* Tags */}
         <div className="space-y-1">
-          <label className="text-xs text-muted font-crimson">Tags (separados por coma)</label>
-          <input
-            type="text"
-            value={tags}
-            onChange={(e) => setTags(e.target.value)}
-            placeholder="fe, cultura pop, camisetas"
-            className="w-full bg-bg border border-border px-3 py-2 text-sm text-cream font-crimson focus:border-gold focus:outline-none"
-          />
+          <label className="text-xs text-muted font-crimson">Tags</label>
+          <TagSelector value={tags} onChange={setTags} existingTags={existingTags} />
         </div>
 
         {/* Imagen de portada */}
@@ -221,26 +244,73 @@ export function BlogPostForm({ postId }: BlogPostFormProps) {
           )}
         </div>
 
-        {/* Estado */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={published}
-              onChange={(e) => setPublished(e.target.checked)}
-              className="accent-gold"
-            />
-            <span className="text-sm text-cream font-crimson">Publicado</span>
-          </label>
-          <div className="space-y-1">
-            <label className="text-xs text-muted font-crimson">Fecha de publicación</label>
-            <input
-              type="datetime-local"
-              value={publishedAt}
-              onChange={(e) => setPublishedAt(e.target.value)}
-              className="w-full bg-bg border border-border px-3 py-2 text-sm text-cream font-mono focus:border-gold focus:outline-none"
-            />
+        {/* Programación de publicación */}
+        <div className="space-y-3 pt-2 border-t border-border">
+          <label className="text-xs text-muted font-crimson">Estado de publicación</label>
+          <div className="flex flex-wrap gap-3">
+            {(
+              [
+                { mode: "draft" as const, label: "Borrador", color: "text-muted border-border" },
+                { mode: "now" as const, label: "Publicar ahora", color: "text-green-400 border-green-500/30" },
+                { mode: "schedule" as const, label: "Programar", color: "text-amber-400 border-amber-500/30" },
+              ] as const
+            ).map(({ mode, label, color }) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setPublishMode(mode)}
+                className={`px-4 py-2 text-xs font-cinzel uppercase tracking-wider border transition-colors ${
+                  publishMode === mode
+                    ? `${color} bg-white/5`
+                    : "text-muted border-border hover:border-gold/30"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
+
+          {publishMode === "now" && (
+            <div className="space-y-1">
+              <label className="text-xs text-muted font-crimson">
+                Fecha de publicación (opcional, por defecto ahora)
+              </label>
+              <input
+                type="datetime-local"
+                value={publishedAt}
+                onChange={(e) => setPublishedAt(e.target.value)}
+                className="w-full max-w-xs bg-bg border border-border px-3 py-2 text-sm text-cream font-mono focus:border-gold focus:outline-none"
+              />
+            </div>
+          )}
+
+          {publishMode === "schedule" && (
+            <div className="space-y-1">
+              <label className="text-xs text-muted font-crimson">
+                Fecha y hora de publicación programada *
+              </label>
+              <input
+                type="datetime-local"
+                value={scheduledAt}
+                onChange={(e) => setScheduledAt(e.target.value)}
+                required
+                className="w-full max-w-xs bg-bg border border-border px-3 py-2 text-sm text-cream font-mono focus:border-gold focus:outline-none"
+              />
+              {scheduledAt && (
+                <p className="text-xs text-amber-400 font-crimson">
+                  Se publicará el{" "}
+                  {new Date(scheduledAt).toLocaleDateString("es-ES", {
+                    weekday: "long",
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </p>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -288,7 +358,17 @@ export function BlogPostForm({ postId }: BlogPostFormProps) {
           disabled={saving}
           className="bg-gold text-bg px-6 py-3 text-sm font-cinzel font-semibold uppercase tracking-wider hover:bg-gold-muted transition-colors disabled:opacity-50"
         >
-          {saving ? "Guardando..." : isEditing ? "Guardar cambios" : "Crear post"}
+          {saving
+            ? "Guardando..."
+            : publishMode === "schedule"
+              ? "Programar publicación"
+              : publishMode === "now"
+                ? isEditing
+                  ? "Guardar y publicar"
+                  : "Publicar"
+                : isEditing
+                  ? "Guardar borrador"
+                  : "Guardar como borrador"}
         </button>
         <button
           type="button"

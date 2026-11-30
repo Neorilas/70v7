@@ -23,7 +23,7 @@
 | `middleware.ts` | Protege `/admin` (requiere role=admin) y `/cuenta` (requiere sesión). Usa `getToken` de next-auth/jwt | Aviso de deprecación en Next.js 16 sobre middleware convention — funciona pero sale warning en build |
 | `next.config.ts` | Standalone output + optimización de imágenes: AVIF/WebP, deviceSizes reducidos (640–1920), caché de imágenes 1 año | — |
 | `package.json` | Next.js 16.2.6, React 19, Prisma 5, Zod 4, Zustand 5, Stripe 22, Auth.js beta 31 | `db:tunnel` abre túnel SSH al PostgreSQL de Hetzner en puerto 55433 |
-| `prisma/schema.prisma` | 12 modelos + enum + PostgreSQL. PasswordResetToken y BlogPost añadidos post-CONTEXTO_PROYECTO. Product y BlogPost tienen `seoTitle` (VarChar 70) y `seoDescription` (VarChar 160) opcionales para metadatos SEO personalizados | La BD pasó de MySQL a PostgreSQL. Los `@db.VarChar` y `@db.Text` siguen siendo válidos en PG. Los campos SEO caen a `shortDesc`/`excerpt` y luego a un genérico si están vacíos |
+| `prisma/schema.prisma` | 12 modelos + enum + PostgreSQL. PasswordResetToken y BlogPost añadidos post-CONTEXTO_PROYECTO. Product y BlogPost tienen `seoTitle` (VarChar 70) y `seoDescription` (VarChar 160) opcionales para metadatos SEO personalizados. BlogPost tiene `scheduledAt` (DateTime?) para programación de publicaciones | La BD pasó de MySQL a PostgreSQL. Los `@db.VarChar` y `@db.Text` siguen siendo válidos en PG. Los campos SEO caen a `shortDesc`/`excerpt` y luego a un genérico si están vacíos |
 
 ---
 
@@ -96,10 +96,11 @@ El pedido se crea como `pending` ANTES del pago. Si el pago falla, queda un pedi
 | `api/admin/heroes/[id]/route.ts` | PUT/DELETE | Editar/borrar hero |
 | `api/admin/settings/route.ts` | GET/PUT | Lee/escribe settings como clave-valor. PUT hace upsert transaccional |
 | `api/admin/blog/route.ts` | GET | Listado paginado de posts con búsqueda (título y tags, case insensitive) |
-| | POST | Crear post (Zod validation). Revalida `/blog` |
+| | POST | Crear post (Zod validation, soporta `scheduledAt`). Revalida `/blog` |
 | `api/admin/blog/[id]/route.ts` | GET | Detalle de post |
-| | PUT | Editar post. Revalida `/blog` y `/blog/[slug]` |
+| | PUT | Editar post (soporta `scheduledAt`). Revalida `/blog` y `/blog/[slug]` |
 | | DELETE | Borrar post. Revalida paths |
+| `api/admin/blog/tags/route.ts` | GET | Devuelve array de tags únicos de todos los posts (para autocompletado en el editor) |
 | `api/admin/upload/route.ts` | POST | Subida de imágenes (FormData). Valida tipo (jpeg/png/webp/avif) y tamaño (10MB). Guarda en `/public/images/productos/{slug}/` |
 
 ---
@@ -123,8 +124,8 @@ El pedido se crea como `pending` ANTES del pago. Si el pago falla, queda un pedi
 | Producto | `tienda/[slug]/page.tsx` + `ProductDetail.tsx` | ProductGallery, VariantSelector, SizeGuide, Button, Badge, **ProductCard (relacionados)**. **JSON-LD Product+Offer+BreadcrumbList**, breadcrumbs visibles, OG completo con imagen, Twitter Card summary_large_image. Metadatos usan `seoTitle`/`seoDescription` → `shortDesc` → genérico. Descripción larga en `<article>` con párrafos `<p>`. Sección "También te puede gustar": 4 productos de la misma colección, rellena con aleatorios si faltan (vía `lib/related-products.ts`) | Server (data) + Client (interacción) |
 | Colecciones listado | `colecciones/page.tsx` | Cards con imagen y conteo | Server |
 | Colección detalle | `colecciones/[slug]/page.tsx` | CollectionBanner, ProductCard. **JSON-LD CollectionPage+ItemList+BreadcrumbList**, OG con canonical | Server |
-| Blog listado | `blog/page.tsx` | Cards con imagen, título, excerpt, fecha, tags. Paginado (9 por página). `generateMetadata` con canonical `/blog` | Server |
-| Blog artículo | `blog/[slug]/page.tsx` | Contenido HTML con `prose` (typography plugin). JSON-LD Article + BreadcrumbList. OG con imagen del post. `generateMetadata` dinámico con `seoTitle`/`seoDescription` → `excerpt` → genérico | Server |
+| Blog listado | `blog/page.tsx` | Cards con imagen, título, excerpt, fecha, tags. Paginado (9 por página). `generateMetadata` con canonical `/blog`. Filtra posts publicados O con `scheduledAt <= now` | Server |
+| Blog artículo | `blog/[slug]/page.tsx` | Contenido HTML con `prose` (typography plugin). JSON-LD Article + BreadcrumbList. OG con imagen del post. `generateMetadata` dinámico con `seoTitle`/`seoDescription` → `excerpt` → genérico. Acepta posts publicados O con `scheduledAt <= now` | Server |
 | Favoritos | `favoritos/page.tsx` | ProductCardWishlist (con botón quitar). Lista de favoritos desde localStorage. Estado vacío con CTA a tienda | Client |
 | Checkout | `checkout/page.tsx` | CheckoutForm (2 pasos: envío + Stripe Elements) | Client |
 | Confirmación | `checkout/confirmacion/page.tsx` | — | Pendiente de verificar contenido |
@@ -183,9 +184,9 @@ AccountNav lateral + contenido
 | Colecciones | `colecciones/page.tsx` | CRUD completo: crear con nombre, slug, descripción, imagen (upload) y activa; listado con imagen; eliminar |
 | Colección editar | `colecciones/[id]/page.tsx` | Formulario completo con upload de imagen y botón eliminar |
 | Heroes | `heroes/page.tsx` | Reordenado drag&drop |
-| Blog listado | `blog/page.tsx` | Listado de posts con búsqueda, estado (borrador/publicado), botón crear |
-| Blog nuevo | `blog/nuevo/page.tsx` | Formulario: título, slug (auto), extracto, contenido (textarea HTML), imagen portada (upload), tags, SEO con contadores, publicado toggle, fecha |
-| Blog editar | `blog/[id]/page.tsx` | Editar post existente |
+| Blog listado | `blog/page.tsx` | Dashboard de contenidos: estadísticas (total, publicados, programados, borradores), próximos posts programados, listado con badges de tags y estados con colores (publicado/programado/borrador), vista de calendario mensual |
+| Blog nuevo | `blog/nuevo/page.tsx` | Formulario: título, slug (auto), extracto, editor Markdown con preview (split view), selector de tags con autocompletado, imagen portada (upload), programación (borrador/publicar ahora/programar), SEO con contadores |
+| Blog editar | `blog/[id]/page.tsx` | Editar post existente con el mismo formulario mejorado |
 | Ajustes | `ajustes/page.tsx` | Envío, umbral gratis, WhatsApp |
 
 ### Layout admin (`admin/layout.tsx`)
@@ -221,7 +222,9 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 | `Sidebar.tsx` | Sidebar fija con links: Dashboard, Pedidos, Productos, Colecciones, Blog, Heroes, Ajustes |
 | `ProductForm.tsx` | Formulario completo de producto (datos + SEO + variantes + imágenes). Sección SEO colapsable con `seoTitle` (máx 70 chars) y `seoDescription` (máx 160 chars) con contadores |
 | `VariantEditor.tsx` | Tabla editable de variantes con generación rápida de tallas predefinidas. Adulto: XS, S, M, L, XL, XXL, XXXL. Infantil: 2, 4, 6, 8, 10, 12, 14. Botones de talla individual y "Generar tallas" (todas de golpe con color y stock por defecto) |
-| `BlogPostForm.tsx` | Formulario completo de post (datos + SEO colapsable con contadores + imagen portada con upload + tags + estado publicación) |
+| `BlogPostForm.tsx` | Formulario completo de post: editor Markdown con preview (MarkdownEditor), selector de tags con autocompletado (TagSelector), programación de publicaciones (borrador/publicar/programar con date picker), SEO colapsable con contadores, imagen portada con upload |
+| `MarkdownEditor.tsx` | Editor Markdown con toolbar (negrita, cursiva, H2/H3, listas, links, imágenes, citas, código), tres modos (editar, split, preview). Convierte Markdown a HTML con `markdownToHtml()`. Escapa HTML para prevenir XSS |
+| `TagSelector.tsx` | Selector de tags con autocompletado de tags existentes (fetch a `/api/admin/blog/tags`). Tags como badges de colores (hash-based). Input con Enter/coma para añadir, Backspace para borrar. `getTagColor()` exportado para uso en listado |
 | `ImageUploader.tsx` | Drag&drop de imágenes, reordenable, preview |
 
 ---
@@ -259,6 +262,7 @@ Paleta marfil/oliva: fondo `#F7F4EF`, acento `#5C6B4F`, texto `#2A2A28`. Consist
 | `download-woo-images.js` | Descarga imágenes del WooCommerce actual |
 | `migrate-woo-data.js` | Migra CSV de WooCommerce a PostgreSQL. **Bug conocido**: `buildImageIndex()` usa Map plano `filename→path` que sobreescribe cuando varios productos comparten nombre de archivo |
 | `fix-images-collections.js` | Corrige en BD: thumbnails de colecciones Día de la Madre y Camisetas, y asigna colección a Exclusiva Altar de Acero. Ejecutar una sola vez |
+| `seed-blog-posts.ts` | Siembra 8 posts de blog con contenido real (fe, cultura pop, guías, marca). Posts publicados con fechas escalonadas cada 4 días hacia atrás. Ejecutar con `npx tsx scripts/seed-blog-posts.ts`. Idempotente: salta posts con slug existente |
 
 ---
 
@@ -280,7 +284,8 @@ Paleta marfil/oliva: fondo `#F7F4EF`, acento `#5C6B4F`, texto `#2A2A28`. Consist
 | `api-admin-products.test.ts` | CRUD admin productos: list, create, detail, update con variantes, delete (12 tests) |
 | `api-admin-orders.test.ts` | Admin pedidos: list, detail, patch status, email processing, email shipped (10 tests) |
 | `api-admin-misc.test.ts` | Heroes CRUD+reorder, collections CRUD+protección, settings, upload (21 tests) |
-| `api-admin-blog.test.ts` | Blog admin CRUD: list, search, create, create con SEO, validación, detail, update, delete, auth (17 tests) |
+| `api-admin-blog.test.ts` | Blog admin CRUD: list, search, create, create con SEO, scheduledAt en create/update, endpoint de tags, validación, detail, update, delete, auth (25 tests) |
+| `markdown-editor.test.ts` | markdownToHtml: encabezados, negrita, cursiva, código, enlaces, imágenes, párrafos, citas, listas, escape XSS (10 tests) |
 | `api-auth.test.ts` | Register, forgot-password, reset-password (10 tests) |
 | `api-account.test.ts` | Account orders list/detail, profile GET/PUT, cambio contraseña, direcciones (12 tests) |
 | `pages-info-legal.test.ts` | Exports y metadata de 8 páginas info/legales + CookieBanner + ContactForm (10 tests) |

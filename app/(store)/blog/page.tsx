@@ -27,14 +27,22 @@ export default async function BlogPage({ searchParams }: Props) {
   const page = parseInt(params.page || "1")
   const limit = 9
 
+  const now = new Date()
+  const where = {
+    OR: [
+      { published: true },
+      { scheduledAt: { lte: now } },
+    ],
+  }
+
   const [posts, total] = await Promise.all([
     prisma.blogPost.findMany({
-      where: { published: true },
+      where,
       orderBy: { publishedAt: "desc" },
       skip: (page - 1) * limit,
       take: limit,
     }),
-    prisma.blogPost.count({ where: { published: true } }),
+    prisma.blogPost.count({ where }),
   ])
 
   const totalPages = Math.ceil(total / limit)

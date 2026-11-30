@@ -202,6 +202,128 @@ describe("Admin Blog API", () => {
     })
   })
 
+  describe("POST /api/admin/blog - scheduledAt", () => {
+    it("crea post con scheduledAt", async () => {
+      vi.mocked(prisma.blogPost.create).mockResolvedValue({ id: 3, slug: "scheduled" } as never)
+
+      const { POST } = await import("@/app/api/admin/blog/route")
+      const scheduledDate = new Date("2027-01-15T10:00:00Z").toISOString()
+      const req = createRequest("/api/admin/blog", {
+        method: "POST",
+        body: {
+          title: "Programado", slug: "scheduled", content: "<p>Test</p>",
+          scheduledAt: scheduledDate,
+        },
+      })
+      const res = await POST(req)
+
+      expect(res.status).toBe(201)
+      expect(prisma.blogPost.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            scheduledAt: new Date(scheduledDate),
+          }),
+        })
+      )
+    })
+
+    it("crea post con scheduledAt null", async () => {
+      vi.mocked(prisma.blogPost.create).mockResolvedValue({ id: 4, slug: "no-schedule" } as never)
+
+      const { POST } = await import("@/app/api/admin/blog/route")
+      const req = createRequest("/api/admin/blog", {
+        method: "POST",
+        body: {
+          title: "Sin programar", slug: "no-schedule", content: "<p>Test</p>",
+          scheduledAt: null,
+        },
+      })
+      const res = await POST(req)
+
+      expect(res.status).toBe(201)
+      expect(prisma.blogPost.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            scheduledAt: null,
+          }),
+        })
+      )
+    })
+  })
+
+  describe("PUT /api/admin/blog/[id] - scheduledAt", () => {
+    it("actualiza scheduledAt", async () => {
+      vi.mocked(prisma.blogPost.findUnique).mockResolvedValue({ id: 1, slug: "test" } as never)
+      vi.mocked(prisma.blogPost.update).mockResolvedValue({ id: 1, slug: "test" } as never)
+
+      const { PUT } = await import("@/app/api/admin/blog/[id]/route")
+      const scheduledDate = new Date("2027-02-01T08:00:00Z").toISOString()
+      const req = createRequest("/api/admin/blog/1", {
+        method: "PUT",
+        body: { scheduledAt: scheduledDate },
+      })
+      const res = await PUT(req, { params: Promise.resolve({ id: "1" }) })
+
+      expect(res.status).toBe(200)
+      expect(prisma.blogPost.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            scheduledAt: new Date(scheduledDate),
+          }),
+        })
+      )
+    })
+
+    it("limpia scheduledAt con null", async () => {
+      vi.mocked(prisma.blogPost.findUnique).mockResolvedValue({ id: 1, slug: "test" } as never)
+      vi.mocked(prisma.blogPost.update).mockResolvedValue({ id: 1, slug: "test" } as never)
+
+      const { PUT } = await import("@/app/api/admin/blog/[id]/route")
+      const req = createRequest("/api/admin/blog/1", {
+        method: "PUT",
+        body: { scheduledAt: null },
+      })
+      const res = await PUT(req, { params: Promise.resolve({ id: "1" }) })
+
+      expect(res.status).toBe(200)
+      expect(prisma.blogPost.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            scheduledAt: null,
+          }),
+        })
+      )
+    })
+  })
+
+  describe("GET /api/admin/blog/tags", () => {
+    it("devuelve tags únicos", async () => {
+      vi.mocked(prisma.blogPost.findMany).mockResolvedValue([
+        { tags: "fe, anime" },
+        { tags: "fe, moda" },
+        { tags: "cultura pop" },
+      ] as never)
+
+      const { GET } = await import("@/app/api/admin/blog/tags/route")
+      const res = await GET()
+      const data = await res.json()
+
+      expect(data.tags).toContain("fe")
+      expect(data.tags).toContain("anime")
+      expect(data.tags).toContain("moda")
+      expect(data.tags).toContain("cultura pop")
+      const feCount = data.tags.filter((t: string) => t === "fe").length
+      expect(feCount).toBe(1)
+    })
+
+    it("devuelve 401 sin admin", async () => {
+      vi.mocked(auth).mockResolvedValue(null)
+      const { GET } = await import("@/app/api/admin/blog/tags/route")
+      const res = await GET()
+      expect(res.status).toBe(401)
+    })
+  })
+
   describe("DELETE /api/admin/blog/[id]", () => {
     it("elimina post", async () => {
       vi.mocked(prisma.blogPost.findUnique).mockResolvedValue({ id: 1, slug: "test" } as never)

@@ -55,6 +55,7 @@ const createSchema = z.object({
   seoDescription: z.string().max(160).optional().nullable(),
   published: z.boolean().optional(),
   publishedAt: z.string().datetime().optional().nullable(),
+  scheduledAt: z.string().datetime().optional().nullable(),
 })
 
 export async function POST(request: NextRequest) {
@@ -69,12 +70,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Datos inválidos", details: parsed.error.format() }, { status: 400 })
   }
 
-  const { publishedAt, ...rest } = parsed.data
+  const { publishedAt, scheduledAt, ...rest } = parsed.data
 
   const post = await prisma.blogPost.create({
     data: {
       ...rest,
       publishedAt: publishedAt ? new Date(publishedAt) : null,
+      scheduledAt: scheduledAt ? new Date(scheduledAt) : null,
     },
   })
 

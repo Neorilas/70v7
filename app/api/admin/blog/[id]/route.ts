@@ -40,6 +40,7 @@ const updateSchema = z.object({
   seoDescription: z.string().max(160).optional().nullable(),
   published: z.boolean().optional(),
   publishedAt: z.string().datetime().optional().nullable(),
+  scheduledAt: z.string().datetime().optional().nullable(),
 })
 
 export async function PUT(request: NextRequest, { params }: Params) {
@@ -61,7 +62,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Post no encontrado" }, { status: 404 })
   }
 
-  const { publishedAt, ...rest } = parsed.data
+  const { publishedAt, scheduledAt, ...rest } = parsed.data
 
   const updated = await prisma.blogPost.update({
     where: { id: postId },
@@ -69,6 +70,9 @@ export async function PUT(request: NextRequest, { params }: Params) {
       ...rest,
       ...(publishedAt !== undefined
         ? { publishedAt: publishedAt ? new Date(publishedAt) : null }
+        : {}),
+      ...(scheduledAt !== undefined
+        ? { scheduledAt: scheduledAt ? new Date(scheduledAt) : null }
         : {}),
     },
   })

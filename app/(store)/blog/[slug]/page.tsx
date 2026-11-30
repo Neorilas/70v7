@@ -15,8 +15,12 @@ const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const post = await prisma.blogPost.findUnique({
-    where: { slug, published: true },
+  const now = new Date()
+  const post = await prisma.blogPost.findFirst({
+    where: {
+      slug,
+      OR: [{ published: true }, { scheduledAt: { lte: now } }],
+    },
     select: { title: true, excerpt: true, seoTitle: true, seoDescription: true, coverImage: true },
   })
 
@@ -47,9 +51,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params
+  const now = new Date()
 
-  const post = await prisma.blogPost.findUnique({
-    where: { slug, published: true },
+  const post = await prisma.blogPost.findFirst({
+    where: {
+      slug,
+      OR: [{ published: true }, { scheduledAt: { lte: now } }],
+    },
   })
 
   if (!post) notFound()
