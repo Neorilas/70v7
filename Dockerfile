@@ -17,7 +17,8 @@ ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npx prisma generate
-RUN npx next build --no-turbopack
+ENV TURBOPACK=0
+RUN npm run build
 
 FROM base AS runner
 ENV NODE_ENV=production
