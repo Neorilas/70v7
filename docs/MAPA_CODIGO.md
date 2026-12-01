@@ -1,6 +1,6 @@
 # MAPA DEL CÓDIGO — 70v7
 
-> Última actualización: 2026-12-01
+> Última actualización: 2026-12-01 (revisión completa)
 > Leer **antes** de buscar. Actualizar en el mismo commit que el cambio.
 
 ---
@@ -23,6 +23,10 @@
 | `middleware.ts` | Protege `/admin` (requiere role=admin) y `/cuenta` (requiere sesión). Usa `getToken` de next-auth/jwt | Aviso de deprecación en Next.js 16 sobre middleware convention — funciona pero sale warning en build |
 | `next.config.ts` | Standalone output + optimización de imágenes: AVIF/WebP, deviceSizes reducidos (640–1920), caché de imágenes 1 año | — |
 | `package.json` | Next.js 16.2.6, React 19, Prisma 5, Zod 4, Zustand 5, Stripe 22, Auth.js beta 31 | `db:tunnel` abre túnel SSH al PostgreSQL de Hetzner en puerto 55433 |
+| `tsconfig.json` | TypeScript strict, paths `@/*` → `./*` |
+| `vitest.config.ts` | Vitest 5 + happy-dom + v8 coverage. Umbrales: lines/functions/statements 90%, branches 85% |
+| `eslint.config.mjs` | ESLint flat config para Next.js + TypeScript |
+| `postcss.config.mjs` | PostCSS con Tailwind v4 |
 | `prisma/schema.prisma` | 12 modelos + enum + PostgreSQL. PasswordResetToken y BlogPost añadidos post-CONTEXTO_PROYECTO. Product y BlogPost tienen `seoTitle` (VarChar 70) y `seoDescription` (VarChar 160) opcionales para metadatos SEO personalizados. BlogPost tiene `scheduledAt` (DateTime?) para programación de publicaciones | La BD pasó de MySQL a PostgreSQL. Los `@db.VarChar` y `@db.Text` siguen siendo válidos en PG. Los campos SEO caen a `shortDesc`/`excerpt` y luego a un genérico si están vacíos |
 
 ---
@@ -264,6 +268,8 @@ Paleta marfil/oliva: fondo `#F7F4EF`, acento `#5C6B4F`, texto `#2A2A28`. Consist
 | `migrate-woo-data.js` | Migra CSV de WooCommerce a PostgreSQL. **Bug conocido**: `buildImageIndex()` usa Map plano `filename→path` que sobreescribe cuando varios productos comparten nombre de archivo |
 | `fix-images-collections.js` | Corrige en BD: thumbnails de colecciones Día de la Madre y Camisetas, y asigna colección a Exclusiva Altar de Acero. Ejecutar una sola vez |
 | `seed-blog-posts.ts` | Siembra 8 posts de blog con contenido real (fe, cultura pop, guías, marca). Posts publicados con fechas escalonadas cada 4 días hacia atrás. Ejecutar con `npx tsx scripts/seed-blog-posts.ts`. Idempotente: salta posts con slug existente |
+| `seed-heroes-collections.js` | Siembra heroes y colecciones iniciales en BD |
+| `test-emails.ts` | Envía emails de prueba para verificar plantillas con Resend |
 
 ---
 
@@ -294,9 +300,19 @@ Paleta marfil/oliva: fondo `#F7F4EF`, acento `#5C6B4F`, texto `#2A2A28`. Consist
 | `lib-related-products.test.ts` | `getRelatedProducts`: misma colección, relleno aleatorio, sin colección, vacío (4 tests) |
 | `middleware.test.ts` | Middleware auth: admin, customer, redirect, matcher (6 tests) |
 | `google-analytics.test.ts` | GoogleAnalytics: export, null sin env, elementos con env (3 tests) |
+| `login-redirect.test.ts` | Login: redirección admin vs customer, callbackUrl, validación open redirect (tests) |
+| `api-feed-products.test.ts` | Feed de productos XML/JSON: formato, campos, cache, productos inactivos (tests) |
 | `email-capture.test.ts` | EmailCapture: export, localStorage emails, dismiss persistente (4 tests) |
 
 **Config**: `vitest.config.ts` — Vitest 5 + happy-dom + v8 coverage. Umbrales: lines 90%, functions 90%, branches 85%, statements 90%. Los archivos de config puro (db.ts, stripe.ts, resend.ts, auth.ts) están excluidos de cobertura por ser wrappers mockeados.
+
+---
+
+## Types (`types/`)
+
+| Fichero | Qué hace |
+|---|---|
+| `next-auth.d.ts` | Extiende tipos de Auth.js: añade `role` e `id` a `Session.user`, `JWT` y `User` |
 
 ---
 
