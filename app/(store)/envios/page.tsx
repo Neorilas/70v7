@@ -1,7 +1,8 @@
-export const dynamic = "force-dynamic"
-
 import type { Metadata } from "next"
+import { connection } from "next/server"
 import { prisma } from "@/lib/db"
+
+export const dynamic = "force-dynamic"
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"
 
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
 }
 
 async function getShippingSettings() {
+  await connection()
   const settings = await prisma.storeSetting.findMany({
     where: { keyName: { in: ["shipping_price", "free_shipping_threshold"] } },
   })

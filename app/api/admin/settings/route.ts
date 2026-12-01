@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { revalidatePath } from "next/cache"
 import { prisma } from "@/lib/db"
 import { auth } from "@/lib/auth"
 import { z } from "zod"
@@ -38,11 +39,14 @@ export async function PUT(request: NextRequest) {
     Object.entries(parsed.data).map(([keyName, value]) =>
       prisma.storeSetting.upsert({
         where: { keyName },
-        update: { value },
-        create: { keyName, value },
+        update: { value: value ?? "" },
+        create: { keyName, value: value ?? "" },
       })
     )
   )
+
+  revalidatePath("/contacto")
+  revalidatePath("/envios")
 
   const settings = await prisma.storeSetting.findMany()
   const result = Object.fromEntries(settings.map((s) => [s.keyName, s.value]))

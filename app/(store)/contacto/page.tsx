@@ -1,9 +1,10 @@
-export const dynamic = "force-dynamic"
-
 import type { Metadata } from "next"
+import { connection } from "next/server"
 import { prisma } from "@/lib/db"
 import { JsonLd, organizationJsonLd } from "@/components/seo/JsonLd"
 import { ContactForm } from "./ContactForm"
+
+export const dynamic = "force-dynamic"
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"
 
@@ -20,12 +21,14 @@ export const metadata: Metadata = {
 }
 
 async function getContactSettings() {
+  await connection()
   const settings = await prisma.storeSetting.findMany({
     where: { keyName: { in: ["whatsapp_number"] } },
   })
   const map = Object.fromEntries(settings.map((s) => [s.keyName, s.value]))
+  const raw = map.whatsapp_number ?? ""
   return {
-    whatsapp: map.whatsapp_number || "34600000000",
+    whatsapp: raw.replace(/[^0-9+]/g, "").replace(/^\+/, "") || "34600000000",
   }
 }
 
