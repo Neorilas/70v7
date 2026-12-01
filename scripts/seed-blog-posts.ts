@@ -29,7 +29,7 @@ const posts: SeedPost[] = [
     tags: "guía, tallas, camisetas, compras",
     seoTitle: "Guía de tallas camisetas 70v7: cómo elegir la tuya",
     seoDescription: "Guía completa de tallas 70v7: medidas, cómo medirse, consejos para elegir entre oversized y fitted. Acierta a la primera.",
-    coverImage: "",
+    coverImage: "/images/blog/guia-de-tallas-camiseta-70v7.jpg",
     content: `<h2>Antes de nada: cómo medirse</h2>
 
 <p>Para elegir bien necesitas dos medidas. No hace falta ser modista, solo una cinta métrica (o un cordel y una regla).</p>
@@ -89,7 +89,7 @@ const posts: SeedPost[] = [
     tags: "cuidados, camisetas, guía práctica, serigrafía",
     seoTitle: "Cómo cuidar tu camiseta serigrafiada | Guía 70v7",
     seoDescription: "Guía práctica para cuidar camisetas serigrafiadas: lavado, secado, planchado y almacenamiento. Que tu camiseta 70v7 dure años.",
-    coverImage: "",
+    coverImage: "/images/blog/cuidar-camiseta-serigrafiada-durabilidad.jpg",
     content: `<h2>La serigrafía: qué es y por qué importa</h2>
 
 <p>Nuestras camisetas están serigrafiadas, que es la técnica de impresión más duradera para textil. La tinta se deposita directamente sobre la fibra del tejido, no se queda en la superficie como en la impresión digital. Esto significa que, con un cuidado básico, el diseño puede durar tanto como la propia camiseta.</p>
@@ -145,7 +145,7 @@ const posts: SeedPost[] = [
     tags: "regalos, fe, ideas, bautizo, confirmación, Navidad",
     seoTitle: "Regalos católicos originales: ideas que sorprenden",
     seoDescription: "Ideas de regalos católicos originales para bautizo, confirmación y Navidad. Propuestas creativas que van más allá del rosario y la estampa.",
-    coverImage: "",
+    coverImage: "/images/blog/regalos-catolicos-originales.jpg",
     content: `<h2>El problema del regalo católico</h2>
 
 <p>Todos hemos estado ahí. Se acerca un bautizo, una confirmación, una primera comunión o las Navidades. Quieres regalar algo con sentido, algo que conecte con la fe... y acabas en la tienda de artículos religiosos eligiendo entre un rosario, una estampa o una Biblia con letras doradas que nadie va a leer.</p>

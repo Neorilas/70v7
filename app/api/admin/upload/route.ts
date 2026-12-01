@@ -2,6 +2,16 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { writeFile, mkdir } from "fs/promises"
 import path from "path"
+import crypto from "crypto"
+
+const ALLOWED_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/avif": "avif",
+}
+const MAX_SIZE = 10 * 1024 * 1024
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export async function POST(request: NextRequest) {
   const session = await auth()
@@ -10,43 +20,46 @@ export async function POST(request: NextRequest) {
   }
 
   const formData = await request.formData()
-  const slug = formData.get("slug") as string
+  const slugRaw = formData.get("slug")
+  if (typeof slugRaw !== "string" || !slugRaw) {
+    return NextResponse.json({ error: "Falta slug" }, { status: 400 })
+  }
+  const slug = slugRaw
 
-  // Acepta "file" (singular, blog) o "files" (plural, productos)
-  const singleFile = formData.get("file") as File | null
-  const multiFiles = formData.getAll("files") as File[]
-  const files = singleFile ? [singleFile] : multiFiles
+  const singleFile = formData.get("file")
+  const multiFiles = formData.getAll("files")
+  const isBlog = singleFile instanceof File && multiFiles.length === 0
+  const files = isBlog ? [singleFile] : multiFiles
 
-  if (files.length === 0 || !slug) {
-    return NextResponse.json({ error: "Faltan archivos o slug" }, { status: 400 })
+  if (files.length === 0) {
+    return NextResponse.json({ error: "Faltan archivos" }, { status: 400 })
   }
 
-  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"]
-  const maxSize = 10 * 1024 * 1024
+  if (!isBlog && !SLUG_RE.test(slug)) {
+    return NextResponse.json({ error: "Slug inválido" }, { status: 400 })
+  }
 
-  const isBlog = singleFile !== null && !formData.has("files")
-  const subdir = isBlog ? path.join("images", "blog") : path.join("images", "productos", slug)
-  const dir = path.join(process.cwd(), "public", subdir)
+  for (const file of files) {
+    if (!(file instanceof File)) {
+      return NextResponse.json({ error: "Archivo inválido" }, { status: 400 })
+    }
+    if (!ALLOWED_TYPES[file.type]) {
+      return NextResponse.json({ error: `Tipo no permitido: ${file.type}` }, { status: 400 })
+    }
+    if (file.size > MAX_SIZE) {
+      return NextResponse.json({ error: "Archivo demasiado grande (máx. 10MB)" }, { status: 400 })
+    }
+  }
+
+  const subdir = isBlog ? "images/blog" : `images/productos/${slug}`
+  const dir = path.join(process.cwd(), "public", ...subdir.split("/"))
   await mkdir(dir, { recursive: true })
 
   const urls: string[] = []
 
-  for (const file of files) {
-    if (!allowedTypes.includes(file.type)) {
-      return NextResponse.json(
-        { error: `Tipo no permitido: ${file.type}` },
-        { status: 400 }
-      )
-    }
-    if (file.size > maxSize) {
-      return NextResponse.json(
-        { error: `Archivo demasiado grande (máx. 10MB)` },
-        { status: 400 }
-      )
-    }
-
-    const ext = file.name.split(".").pop() || "jpg"
-    const filename = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`
+  for (const file of files as File[]) {
+    const ext = ALLOWED_TYPES[file.type]
+    const filename = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`
     const buffer = Buffer.from(await file.arrayBuffer())
 
     await writeFile(path.join(dir, filename), buffer)

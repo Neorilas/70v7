@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
 interface BlogImageProps {
   src: string
@@ -12,6 +12,8 @@ interface BlogImageProps {
 
 export function BlogImage({ src, alt, priority, className }: BlogImageProps) {
   const [error, setError] = useState(false)
+
+  useEffect(() => setError(false), [src])
 
   if (error) {
     return (
@@ -26,6 +28,7 @@ export function BlogImage({ src, alt, priority, className }: BlogImageProps) {
       src={src}
       alt={alt}
       fill
+      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
       className={className}
       priority={priority}
       onError={() => setError(true)}
