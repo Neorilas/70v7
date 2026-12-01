@@ -1,6 +1,6 @@
 # MAPA DEL CÓDIGO — 70v7
 
-> Última actualización: 2026-11-29
+> Última actualización: 2026-12-01
 > Leer **antes** de buscar. Actualizar en el mismo commit que el cambio.
 
 ---
@@ -101,7 +101,7 @@ El pedido se crea como `pending` ANTES del pago. Si el pago falla, queda un pedi
 | | PUT | Editar post (soporta `scheduledAt`). Revalida `/blog` y `/blog/[slug]` |
 | | DELETE | Borrar post. Revalida paths |
 | `api/admin/blog/tags/route.ts` | GET | Devuelve array de tags únicos de todos los posts (para autocompletado en el editor) |
-| `api/admin/upload/route.ts` | POST | Subida de imágenes (FormData). Valida tipo (jpeg/png/webp/avif) y tamaño (10MB). Guarda en `/public/images/productos/{slug}/` |
+| `api/admin/upload/route.ts` | POST | Subida de imágenes (FormData). Valida tipo (jpeg/png/webp/avif) y tamaño (10MB). Acepta `file` (singular, blog → guarda en `/public/images/blog/`, devuelve `{url}`) o `files` (plural, productos → guarda en `/public/images/productos/{slug}/`, devuelve `{urls}`) |
 
 ---
 
@@ -211,6 +211,7 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 | `CheckoutForm.tsx` | Paso 1: datos envío → valida stock → crea PaymentIntent. Paso 2: Stripe Elements. Resumen lateral sticky |
 | `SizeGuide.tsx` | Modal con tabla tallas S-2XL (pecho, largo, hombro) |
 | `EmailCapture.tsx` | Pop-up de captación de email: 10% descuento primer pedido. Aparece 5s tras primera visita. Dismiss persistente en `localStorage` (`70v7-email-popup-dismissed`). Emails guardados en `70v7-captured-emails`. Responsive: modal centrado desktop, bottom sheet mobile. Paleta marfil/oliva |
+| `BlogImage.tsx` | Client component: wrapper de `next/image` con `onError` fallback. Si la imagen falla (404/400), muestra placeholder "70v7" dorado sobre fondo claro. Usado en `/blog` y `/blog/[slug]` |
 | `AccountNav.tsx` | Nav lateral cuenta: "Mis pedidos", "Mi perfil", "Cerrar sesión" |
 
 ---

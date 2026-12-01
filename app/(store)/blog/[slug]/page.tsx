@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic"
 
 import { prisma } from "@/lib/db"
 import { notFound } from "next/navigation"
-import Image from "next/image"
+import { BlogImage } from "@/components/store/BlogImage"
 import type { Metadata } from "next"
 import { JsonLd, breadcrumbJsonLd } from "@/components/seo/JsonLd"
 import { blogArticleJsonLd } from "@/components/seo/JsonLd"
@@ -113,10 +113,9 @@ export default async function BlogPostPage({ params }: Props) {
       {/* Cover image */}
       {post.coverImage && (
         <div className="relative aspect-[16/9] mb-8 overflow-hidden border border-border">
-          <Image
+          <BlogImage
             src={post.coverImage}
             alt={post.title}
-            fill
             className="object-cover"
             priority
           />

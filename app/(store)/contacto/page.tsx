@@ -23,12 +23,13 @@ export const metadata: Metadata = {
 async function getContactSettings() {
   await connection()
   const settings = await prisma.storeSetting.findMany({
-    where: { keyName: { in: ["whatsapp_number"] } },
+    where: { keyName: { in: ["whatsapp_number", "contact_email"] } },
   })
   const map = Object.fromEntries(settings.map((s) => [s.keyName, s.value]))
   const raw = map.whatsapp_number ?? ""
   return {
     whatsapp: raw.replace(/[^0-9+]/g, "").replace(/^\+/, "") || "34600000000",
+    email: map.contact_email ?? "",
   }
 }
 
@@ -45,7 +46,7 @@ function contactPointJsonLd(whatsapp: string) {
 }
 
 export default async function ContactoPage() {
-  const { whatsapp } = await getContactSettings()
+  const { whatsapp, email } = await getContactSettings()
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-12">
@@ -84,6 +85,21 @@ export default async function ContactoPage() {
                   <p className="text-xs text-muted">Respuesta rápida</p>
                 </div>
               </a>
+
+              {email && (
+                <a
+                  href={`mailto:${email}`}
+                  className="flex items-center gap-3 bg-surface border border-border p-4 hover:border-gold/50 transition-colors"
+                >
+                  <span className="text-2xl" role="img" aria-label="Email">
+                    ✉️
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-cream">Email</p>
+                    <p className="text-xs text-muted">{email}</p>
+                  </div>
+                </a>
+              )}
 
             </div>
           </div>

@@ -10,8 +10,12 @@ export async function POST(request: NextRequest) {
   }
 
   const formData = await request.formData()
-  const files = formData.getAll("files") as File[]
   const slug = formData.get("slug") as string
+
+  // Acepta "file" (singular, blog) o "files" (plural, productos)
+  const singleFile = formData.get("file") as File | null
+  const multiFiles = formData.getAll("files") as File[]
+  const files = singleFile ? [singleFile] : multiFiles
 
   if (files.length === 0 || !slug) {
     return NextResponse.json({ error: "Faltan archivos o slug" }, { status: 400 })
@@ -20,7 +24,9 @@ export async function POST(request: NextRequest) {
   const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/avif"]
   const maxSize = 10 * 1024 * 1024
 
-  const dir = path.join(process.cwd(), "public", "images", "productos", slug)
+  const isBlog = singleFile !== null && !formData.has("files")
+  const subdir = isBlog ? path.join("images", "blog") : path.join("images", "productos", slug)
+  const dir = path.join(process.cwd(), "public", subdir)
   await mkdir(dir, { recursive: true })
 
   const urls: string[] = []
@@ -44,8 +50,8 @@ export async function POST(request: NextRequest) {
     const buffer = Buffer.from(await file.arrayBuffer())
 
     await writeFile(path.join(dir, filename), buffer)
-    urls.push(`/images/productos/${slug}/${filename}`)
+    urls.push(`/${subdir}/${filename}`)
   }
 
-  return NextResponse.json({ urls })
+  return NextResponse.json(isBlog ? { url: urls[0] } : { urls })
 }

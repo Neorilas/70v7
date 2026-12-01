@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic"
 
 import { prisma } from "@/lib/db"
 import Link from "next/link"
-import Image from "next/image"
+import { BlogImage } from "@/components/store/BlogImage"
 import type { Metadata } from "next"
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"
@@ -65,10 +65,9 @@ export default async function BlogPage({ searchParams }: Props) {
               <Link href={`/blog/${post.slug}`}>
                 {post.coverImage ? (
                   <div className="aspect-[16/9] relative overflow-hidden">
-                    <Image
+                    <BlogImage
                       src={post.coverImage}
                       alt={post.title}
-                      fill
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
