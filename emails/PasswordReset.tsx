@@ -5,6 +5,7 @@ import {
   Heading,
   Hr,
   Html,
+  Img,
   Link,
   Preview,
   Section,
@@ -22,7 +23,13 @@ export default function PasswordReset({ resetUrl }: PasswordResetProps) {
       <Preview>Restablecer contraseña — 70v7</Preview>
       <Body style={body}>
         <Container style={container}>
-          <Heading style={logo}>70V7</Heading>
+          <Img
+            src={`${process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"}/images/logo.png`}
+            alt="70V7"
+            width="120"
+            height="56"
+            style={logoImg}
+          />
           <Hr style={hr} />
           <Text style={paragraph}>
             Has solicitado restablecer tu contraseña. Haz clic en el siguiente enlace:
@@ -52,12 +59,9 @@ const container = {
   padding: "40px 20px",
 }
 
-const logo = {
-  color: "#5C6B4F",
-  fontSize: "28px",
-  textAlign: "center" as const,
-  letterSpacing: "0.2em",
-  margin: "0 0 24px",
+const logoImg = {
+  display: "block" as const,
+  margin: "0 auto 24px",
 }
 
 const hr = {
