@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 
-export function ContactForm() {
+export function ContactForm({ email = "70v7mt1822@gmail.com" }: { email?: string }) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle")
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -11,7 +11,7 @@ export function ContactForm() {
     const form = e.currentTarget
     const data = new FormData(form)
 
-    const mailtoLink = `mailto:info@70v7.es?subject=${encodeURIComponent(
+    const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(
       data.get("subject") as string
     )}&body=${encodeURIComponent(
       `Nombre: ${data.get("name")}\nEmail: ${data.get("email")}\n\n${data.get("message")}`
@@ -86,7 +86,7 @@ export function ContactForm() {
 
       {status === "sent" && (
         <p className="text-sm text-gold">
-          Se ha abierto tu cliente de correo. Si no se abrió, escríbenos directamente a info@70v7.es.
+          Se ha abierto tu cliente de correo. Si no se abrió, escríbenos directamente a {email}.
         </p>
       )}
     </form>

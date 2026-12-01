@@ -49,7 +49,7 @@ export default async function ContactoPage() {
   const { whatsapp, email } = await getContactSettings()
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-12">
+    <div className="max-w-4xl mx-auto px-4 py-12">
       <JsonLd data={contactPointJsonLd(whatsapp)} />
 
       <h1 className="font-cinzel text-2xl md:text-3xl tracking-widest uppercase text-cream mb-8">
@@ -61,7 +61,9 @@ export default async function ContactoPage() {
           <h2 className="font-cinzel text-lg tracking-widest uppercase text-cream mb-4">
             Escríbenos
           </h2>
-          <ContactForm />
+          <div className="bg-surface border border-border p-6">
+            <ContactForm email={email} />
+          </div>
         </div>
 
         <div className="space-y-6">
