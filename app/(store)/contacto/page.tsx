@@ -11,11 +11,11 @@ const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://70v7.es"
 export const metadata: Metadata = {
   title: "Contacto",
   description:
-    "Contacta con 70v7: formulario, WhatsApp o email. Estamos encantados de ayudarte con tu pedido o cualquier duda.",
+    "Contacta con 70v7: formulario o WhatsApp. Estamos encantados de ayudarte con tu pedido o cualquier duda.",
   alternates: { canonical: `${BASE}/contacto` },
   openGraph: {
     title: "Contacto | 70v7",
-    description: "Escríbenos por formulario, WhatsApp o email.",
+    description: "Escríbenos por formulario o WhatsApp.",
     url: `${BASE}/contacto`,
   },
 }
@@ -85,18 +85,6 @@ export default async function ContactoPage() {
                 </div>
               </a>
 
-              <a
-                href="mailto:info@70v7.es"
-                className="flex items-center gap-3 bg-surface border border-border p-4 hover:border-gold/50 transition-colors"
-              >
-                <span className="text-2xl" role="img" aria-label="Email">
-                  ✉️
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-cream">Email</p>
-                  <p className="text-xs text-muted">info@70v7.es</p>
-                </div>
-              </a>
             </div>
           </div>
 
