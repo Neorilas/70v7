@@ -1,6 +1,6 @@
 "use client"
 
-import { cn } from "@/lib/utils"
+import { cn, sortSizes } from "@/lib/utils"
 
 interface Variant {
   id: number
@@ -17,7 +17,7 @@ interface VariantSelectorProps {
 }
 
 export function VariantSelector({ variants, selectedId, onSelect }: VariantSelectorProps) {
-  const sizes = [...new Set(variants.map((v) => v.size).filter(Boolean))] as string[]
+  const sizes = sortSizes([...new Set(variants.map((v) => v.size).filter(Boolean))] as string[])
   const colors = [...new Set(variants.map((v) => v.color).filter(Boolean))] as string[]
   const hasSizes = sizes.length > 0
   const hasColors = colors.length > 0

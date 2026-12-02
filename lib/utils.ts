@@ -21,6 +21,19 @@ export function generateOrderNumber(): string {
   return `70V7-${year}${month}-${random}`
 }
 
+const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"] as const
+
+export function sortSizes(sizes: string[]): string[] {
+  return [...sizes].sort((a, b) => {
+    const ia = SIZE_ORDER.indexOf(a.toUpperCase() as (typeof SIZE_ORDER)[number])
+    const ib = SIZE_ORDER.indexOf(b.toUpperCase() as (typeof SIZE_ORDER)[number])
+    if (ia !== -1 && ib !== -1) return ia - ib
+    if (ia !== -1) return -1
+    if (ib !== -1) return 1
+    return a.localeCompare(b)
+  })
+}
+
 export function slugify(text: string): string {
   return text
     .toLowerCase()

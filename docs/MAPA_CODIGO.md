@@ -43,7 +43,7 @@
 | `lib/related-products.ts` | `getRelatedProducts(productId, collectionId)`: 4 productos de la misma colección (excluyendo actual), rellena con aleatorios si faltan |
 | `lib/wishlist.ts` | Zustand store (`useWishlist`). Persist en localStorage con key `70v7-wishlist`. Items: `WishlistItem[]` (productId, slug, name, price, imageUrl). Acciones: add/remove/toggle/isInWishlist/clear |
 | `lib/toast.ts` | Zustand store de toasts efímeros (sin persist). `addToast` genera id y programa auto-remove a 3s. Helper `showCartToast` para notificación de "añadido al carrito" |
-| `lib/utils.ts` | `cn()` (clsx + twMerge), `formatPrice()` (Intl EUR), `generateOrderNumber()` (70V7-AAMM-RANDOM), `slugify()` |
+| `lib/utils.ts` | `cn()` (clsx + twMerge), `formatPrice()` (Intl EUR), `generateOrderNumber()` (70V7-AAMM-RANDOM), `slugify()`, `sortSizes()` (ordena tallas: XS→S→M→L→XL→XXL→XXXL) |
 
 ---
 
@@ -209,7 +209,7 @@ Verifica `role === "admin"` server-side. Sidebar fija a la izquierda (pl-60)
 | `HeroSlider.tsx` | Slider automático (6s), flechas, dots, imagen de fondo con gradient. Fallback `.hero-gradient` + círculos decorativos dorados si no hay imageUrl. CTA "Explorar tienda" cuando no hay ctaUrl |
 | `ProductCard.tsx` | Imagen cuadrada, badges (Agotado/Oferta), hover: zoom 110%, borde dorado, overlay gradiente, **botón quick-add al carrito** (hover/tap: una variante → añade directo; varias tallas → mini-selector inline), **botón corazón wishlist** (esquina superior derecha, visible en mobile, hover en desktop). Requiere `productId` y `variants` opcionales |
 | `ProductGallery.tsx` | Imagen principal + thumbnails + modal zoom fullscreen |
-| `VariantSelector.tsx` | Botones talla + círculos color. Cruza size×color para encontrar variante |
+| `VariantSelector.tsx` | Botones talla + círculos color. Cruza size×color para encontrar variante. Tallas ordenadas con `sortSizes()` |
 | `CollectionBanner.tsx` | Hero banner con imagen, gradiente y título |
 | `CartDrawer.tsx` | Slide-over (fullscreen en mobile, 420px en desktop). Barra progreso envío gratis, items con +/−, subtotal, CTA checkout |
 | `CheckoutForm.tsx` | Paso 1: datos envío → valida stock → crea PaymentIntent. Paso 2: Stripe Elements. Resumen lateral sticky |
